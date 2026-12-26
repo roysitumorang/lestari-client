@@ -1,5 +1,6 @@
 /**
- * BRANCHES group: multi-outlet management from the head office.
+ * BRANCHES group: several outlets managed from the head office. The pages carry `feature: 'branches'`: they are
+ * hidden until the backend runs with BRANCHES_ENABLED=1 (GET /auth/me → features.branches).
  */
 (function (root) {
   const L = root.Lestari;
@@ -7,27 +8,7 @@
   const lk = L.lookups;
 
   L.register({
-    kind: 'crud', id: 'branch-billing', title: 'Branch Billing', singular: 'Branch subscription', icon: 'fa-solid fa-file-invoice-dollar',
-    description: 'Renew the subscription of several branches in one payment.',
-    endpoint: '/billing/branches', ops: ['list'], idKey: 'branch_id', titleKey: 'branch_name',
-    columns: [{ key: 'branch_name', label: 'Branch' }, { key: 'plan', label: 'Plan', format: 'badge' }, { key: 'expires_at', label: 'Active until', format: 'date' }, { key: 'status', label: 'Status', format: 'badge' }, { key: 'renewal_price', label: 'Renewal price', format: 'money' }],
-    fields: [],
-    toolbar: [{
-      id: 'pay', label: 'Pay for branches', icon: 'fa-solid fa-credit-card', method: 'POST', path: '/billing/branch-renewals', success: 'Invoice created',
-      form: [
-        { key: 'branch_ids', label: 'Branches', type: 'multiselect', lookup: lk.branches, required: true, col: 12 },
-        { key: 'period', label: 'Period', type: 'select', required: true, default: 'monthly', options: [{ value: 'monthly', label: '1 month' }, { value: 'quarterly', label: '3 months' }, { value: 'yearly', label: '12 months' }] },
-        { key: 'payment_method', label: 'Pay with', type: 'select', required: true, default: 'coin', options: [{ value: 'coin', label: 'Premium coin balance' }, { value: 'virtual_account', label: 'Virtual account' }, { value: 'qris', label: 'QRIS' }, { value: 'e_wallet', label: 'E-wallet' }, { value: 'credit_card', label: 'Credit card' }, { value: 'manual_transfer', label: 'Manual bank transfer' }] },
-        { key: 'promo_code', label: 'Promo code', type: 'text' },
-      ],
-      after: (res) => { const u = res && res.data && res.data.payment_url; if (u) window.open(u, '_blank', 'noopener'); },
-      summary: 'Create one invoice renewing several branches.',
-      response: { data: { invoice_id: 'string (uuid)', invoice_number: 'string', amount: 'number', admin_fee: 'number', status: '"pending" | "paid"', payment_url: 'string|null', payment_instructions: 'string|null', expires_at: 'datetime' } },
-    }],
-  });
-
-  L.register({
-    kind: 'report', id: 'branch-dashboard', title: 'Branch Dashboard', icon: 'fa-solid fa-chart-column', endpoint: '/reports/branches', defaultPreset: 'this_month',
+    kind: 'report', id: 'branch-dashboard', feature: 'branches', title: 'Branch Dashboard', icon: 'fa-solid fa-chart-column', endpoint: '/reports/branches', defaultPreset: 'this_month',
     description: 'Sales performance of every branch side by side.',
     summary: [{ key: 'transaction_count', label: 'Transactions', format: 'number', icon: 'fa-solid fa-receipt' }, { key: 'revenue', label: 'Revenue', format: 'money', icon: 'fa-solid fa-coins' }, { key: 'profit', label: 'Profit', format: 'money', icon: 'fa-solid fa-sack-dollar' }],
     chart: { title: 'Revenue per branch', type: 'bar', label: 'branch_name', source: 'data', format: 'money', series: [{ key: 'revenue', name: 'Revenue' }, { key: 'profit', name: 'Profit' }] },
@@ -36,8 +17,8 @@
   });
 
   L.register({
-    kind: 'crud', id: 'branch-products', title: 'Branch Products', singular: 'Branch product', icon: 'fa-solid fa-boxes-packing', plugin: 'business',
-    description: 'Per-branch price and stock of head-office products.',
+    kind: 'crud', id: 'branch-products', feature: 'branches', title: 'Branch Products', singular: 'Branch product', icon: 'fa-solid fa-boxes-packing',
+    description: 'Price, cost and stock of every product in each branch.',
     endpoint: '/branch-products', ops: ['list', 'update', 'export'],
     searchPlaceholder: 'Search product',
     filters: [{ key: 'branch_id', label: 'Branch', type: 'select', lookup: lk.branches }, { key: 'category_id', label: 'Category', type: 'select', lookup: lk.categories }],
@@ -55,7 +36,7 @@
   });
 
   L.register({
-    kind: 'crud', id: 'stock-transfers', title: 'Stock Transfers', singular: 'Stock transfer', icon: 'fa-solid fa-right-left',
+    kind: 'crud', id: 'stock-transfers', feature: 'branches', title: 'Stock Transfers', singular: 'Stock transfer', icon: 'fa-solid fa-right-left',
     description: 'Send stock between head office and branches.',
     endpoint: '/stock-transfers', ops: ['list', 'create', 'read', 'delete'], titleKey: 'transfer_number', defaultSort: 'transfer_date', defaultOrder: 'desc',
     searchPlaceholder: 'Search transfer number',
@@ -85,12 +66,12 @@
     { key: 'role', label: 'Position', type: 'select', options: [{ value: 'head_office', label: 'Head office' }, { value: 'branch', label: 'Branch' }] },
   ];
   L.register({
-    kind: 'report', id: 'report-transfers', title: 'Transfer Report', icon: 'fa-solid fa-truck-ramp-box', endpoint: '/reports/stock-transfers', search: 'Search transfer number',
+    kind: 'report', id: 'report-transfers', feature: 'branches', title: 'Transfer Report', icon: 'fa-solid fa-truck-ramp-box', endpoint: '/reports/stock-transfers', search: 'Search transfer number',
     filters: transferFilters, columns: transferCols,
     detail: { endpoint: '/stock-transfers/{id}', title: 'Transfer', fields: [{ key: 'transfer_number', label: 'Number' }, { key: 'status', label: 'Status' }, { key: 'items', label: 'Items', type: 'items', fields: [{ key: 'product_name', label: 'Product' }, { key: 'quantity', label: 'Qty', format: 'number' }, { key: 'received_quantity', label: 'Received', format: 'number' }] }] },
   });
   L.register({
-    kind: 'report', id: 'report-transfer-confirmations', title: 'Transfers Awaiting Confirmation', icon: 'fa-solid fa-clipboard-question', plugin: 'business',
+    kind: 'report', id: 'report-transfer-confirmations', feature: 'branches', title: 'Transfers Awaiting Confirmation', icon: 'fa-solid fa-clipboard-question',
     endpoint: '/reports/stock-transfers/confirmations', search: 'Search transfer number',
     filters: transferFilters.concat([{ key: 'status', label: 'Status', type: 'select', options: [{ value: 'pending', label: 'Pending' }, { value: 'accepted', label: 'Accepted' }, { value: 'rejected', label: 'Rejected' }] }]),
     columns: transferCols,
@@ -104,23 +85,19 @@
   });
 
   L.register({
-    kind: 'crud', id: 'branches', title: 'Branches', singular: 'Branch', icon: 'fa-solid fa-store',
-    description: 'Outlets managed from this head-office account.',
+    kind: 'crud', id: 'branches', feature: 'branches', title: 'Branches', singular: 'Branch', icon: 'fa-solid fa-store',
+    description: 'Outlets managed from this head-office account. A new branch starts with every product at head-office prices, without stock.',
     endpoint: '/branches', ops: ['list', 'create', 'read', 'update', 'delete'],
-    columns: [{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'phone', label: 'Phone' }, { key: 'address', label: 'Address' }, { key: 'is_head_office', label: 'Head office', format: 'boolean' }, { key: 'subscription_expires_at', label: 'Active until', format: 'date' }],
+    columns: [{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'phone', label: 'Phone' }, { key: 'address', label: 'Address' }, { key: 'is_head_office', label: 'Head office', format: 'boolean' }],
     fields: [
       { key: 'name', label: 'Branch name', type: 'text', required: true },
       { key: 'code', label: 'Branch code', type: 'text' },
       { key: 'manager_name', label: 'Manager', type: 'text' },
       { key: 'phone', label: 'Phone', type: 'tel' },
-      { key: 'email', label: 'Login email for the branch', type: 'email', required: true },
-      { key: 'password', label: 'Password', type: 'password', help: 'Leave blank when editing to keep the current password.', list: false },
+      { key: 'email', label: 'Email', type: 'email' },
       { key: 'address', label: 'Address', type: 'textarea', col: 12 },
     ],
     rowActions: [
-      { id: 'copy_products', label: 'Copy products from head office', icon: 'fa-solid fa-copy', when: (r) => !r.is_head_office, method: 'POST', path: '/branches/{id}/copy-products', success: 'Copy started',
-        form: [{ key: 'category_ids', label: 'Categories (empty = all)', type: 'multiselect', lookup: lk.categories, col: 12 }, { key: 'include_stock', label: 'Copy stock quantities too', type: 'switch' }],
-        summary: 'Clone the head-office catalog into a branch.', response: { data: { job_id: 'string (uuid)', status: '"queued"' } } },
       { id: 'switch', label: 'Open this branch', icon: 'fa-solid fa-arrow-right-to-bracket', onClick: (row) => { App.switchBranch(row.id); } },
     ],
   });

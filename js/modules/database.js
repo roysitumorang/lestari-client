@@ -1,6 +1,5 @@
 /**
- * DATABASE group: products, stock, categories, customers, suppliers, discounts, taxes,
- * fees, cash drawers, promotions, points, commissions, stock opname.
+ * DATABASE group: products, stock, categories, discounts, taxes, fees, cash drawers, stock opname.
  */
 (function (root) {
   const L = root.Lestari;
@@ -13,8 +12,10 @@
     description: 'Items you sell, with prices, stock, units, variants and wholesale tiers.',
     endpoint: '/products',
     ops: ['list', 'create', 'read', 'update', 'delete', 'bulk_delete', 'import', 'export'],
-    importModes: [{ value: 'create', label: 'Add new products' }, { value: 'update', label: 'Update existing products (matched by SKU)' }, { value: 'product_types', label: 'Product types (units, variants, wholesale)' }],
+    importModes: [{ value: 'create', label: 'Add new products' }, { value: 'update', label: 'Update existing products (matched by SKU)' }],
     searchPlaceholder: 'Search name, SKU or barcode',
+    formSize: 'xl',
+    children: { key: 'variants', on: 'name', label: '{n} variants' },
     filters: [
       { key: 'category_id', label: 'Category', type: 'select', lookup: lk.categories },
       { key: 'item_type', label: 'Type', type: 'select', options: O.itemType },
@@ -36,11 +37,11 @@
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'item_type', label: 'Type', type: 'select', options: O.itemType, default: 'product', required: true },
       { key: 'sku', label: 'SKU / code', type: 'text', help: 'Leave blank to generate one automatically.' },
-      { key: 'barcode', label: 'Barcode', type: 'text' },
+      { key: 'barcode', label: 'Barcode', type: 'text', help: 'Scan the barcode on the goods. Leave blank to generate a retail barcode (EAN-13) for use in your shop.' },
       { key: 'category_id', label: 'Category', type: 'select', lookup: lk.categories },
       { key: 'unit', label: 'Unit', type: 'text', placeholder: 'pcs, box, kg…' },
       { type: 'heading', label: 'Pricing' },
-      { key: 'selling_price', label: 'Selling price', type: 'money', required: true, min: 0 },
+      { key: 'selling_price', label: 'Selling price', type: 'money', required: true, requiredUnless: 'variants', min: 0, help: 'With variants, each variant has its own price.' },
       { key: 'purchase_price', label: 'Purchase price (cost)', type: 'money', min: 0 },
       { key: 'price_type', label: 'Price type', type: 'select', options: O.priceType, default: 'single' },
       { key: 'tax_id', label: 'Tax', type: 'select', lookup: { endpoint: '/taxes', value: 'id', label: 'name' } },
@@ -48,34 +49,28 @@
       { key: 'discount_value', label: 'Discount value', type: 'number', min: 0 },
       { key: 'wholesale_prices', label: 'Wholesale tiers', type: 'items', showIf: { key: 'price_type', in: ['wholesale'] },
         fields: [{ key: 'min_quantity', label: 'Min. qty', type: 'number' }, { key: 'price', label: 'Price', type: 'money' }] },
-      { key: 'customer_type_prices', label: 'Price per customer type', type: 'items', showIf: { key: 'price_type', in: ['customer_type'] },
-        fields: [{ key: 'customer_type_id', label: 'Customer type', type: 'select', lookup: lk.customerTypes }, { key: 'price', label: 'Price', type: 'money' }] },
       { type: 'heading', label: 'Stock' },
       { key: 'track_stock', label: 'Track stock', type: 'switch', default: true, list: false },
-      { key: 'stock', label: 'Current stock', type: 'number', help: 'Only used when creating; adjust later from Stock Management.' },
+      { key: 'stock', label: 'Current stock', type: 'number', sendShown: true, help: 'Bought goods? Type the new stock here, and the new prices above. With variants, change the stock of each variant below.' },
       { key: 'minimum_stock', label: 'Low-stock alert at', type: 'number', min: 0 },
       { key: 'shelf_location', label: 'Shelf location', type: 'text' },
       { key: 'weight_grams', label: 'Weight (grams)', type: 'number', min: 0 },
       { key: 'track_imei', label: 'Track IMEI / serial numbers', type: 'switch', list: false },
       { key: 'units', label: 'Multiple units', type: 'items', help: 'E.g. sell by box of 12 and by piece.',
         fields: [{ key: 'name', label: 'Unit', type: 'text' }, { key: 'conversion', label: 'Qty of base unit', type: 'number' }, { key: 'selling_price', label: 'Price', type: 'money' }, { key: 'barcode', label: 'Barcode', type: 'text' }] },
-      { key: 'variants', label: 'Variants', type: 'items',
-        fields: [{ key: 'name', label: 'Variant', type: 'text' }, { key: 'sku', label: 'SKU', type: 'text' }, { key: 'selling_price', label: 'Price', type: 'money' }, { key: 'purchase_price', label: 'Cost', type: 'money' }, { key: 'stock', label: 'Stock', type: 'number' }] },
+      { key: 'variants', label: 'Variants', type: 'items', col: 12, keepId: true, help: 'E.g. sizes or colours. Each has its own price, cost, barcode and stock. A variant that was already sold can be switched off, not removed.',
+        fields: [{ key: 'name', label: 'Variant', type: 'text' }, { key: 'sku', label: 'SKU', type: 'text' }, { key: 'barcode', label: 'Barcode', type: 'text' }, { key: 'selling_price', label: 'Price', type: 'money' }, { key: 'purchase_price', label: 'Cost', type: 'money' }, { key: 'stock', label: 'Stock', type: 'number', sendShown: true }, { key: 'minimum_stock', label: 'Alert at', type: 'number' }, { key: 'is_available', label: 'For sale', type: 'switch', default: true }] },
       { key: 'ingredients', label: 'Recipe / raw materials', type: 'items', help: 'Stock of these products is reduced when this item is sold.',
         fields: [{ key: 'product_id', label: 'Raw material', type: 'select', lookup: lk.products }, { key: 'quantity', label: 'Qty', type: 'number' }, { key: 'unit', label: 'Unit', type: 'select', options: O.unitBase }] },
-      { type: 'heading', label: 'Loyalty & online store' },
-      { key: 'points_earned', label: 'Points earned per purchase', type: 'number', min: 0 },
-      { key: 'points_to_redeem', label: 'Points needed to redeem', type: 'number', min: 0 },
-      { key: 'show_in_online_store', label: 'Show in online store', type: 'switch', default: true },
+      { type: 'heading', label: 'Other' },
       { key: 'description', label: 'Notes', type: 'textarea', col: 12 },
-      { key: 'online_description', label: 'Online store description', type: 'textarea', col: 12 },
     ],
     toolbar: [
       { id: 'barcodes', label: 'Export barcodes', icon: 'fa-solid fa-barcode', method: 'GET', path: '/products/barcodes', download: 'barcodes.pdf',
         summary: 'Printable barcode / QR sheet (PDF).',
         form: [
           { key: 'product_ids', label: 'Products (empty = all)', type: 'multiselect', lookup: lk.products, col: 12 },
-          { key: 'symbology', label: 'Barcode type', type: 'select', options: [{ value: 'code128', label: 'Code 128' }, { value: 'ean13', label: 'EAN-13' }, { value: 'ean8', label: 'EAN-8' }, { value: 'qr', label: 'QR code' }], default: 'code128' },
+          { key: 'symbology', label: 'Barcode type', type: 'select', options: [{ value: 'auto', label: 'Retail (EAN-13) where possible' }, { value: 'code128', label: 'Code 128' }, { value: 'qr', label: 'QR code' }], default: 'auto' },
           { key: 'copies', label: 'Copies per product', type: 'number', default: 1, min: 1 },
           { key: 'paper_size', label: 'Paper', type: 'select', options: ['a4', 'label_33x15', 'label_50x25'], default: 'a4' },
           { key: 'show_price', label: 'Print price', type: 'switch', default: true },
@@ -139,7 +134,7 @@
     ],
     endpoints: [
       { method: 'GET', path: '/inventory/stocks/{product_id}/movements', summary: 'Stock movement log for one product.', query: { page: 'integer', per_page: 'integer', start_date: 'date?', end_date: 'date?' },
-        response: { data: [{ id: 'string (uuid)', created_at: 'datetime', type: '"sale" | "purchase" | "adjustment" | "opname" | "transfer_in" | "transfer_out" | "return"', reference: 'string', quantity_change: 'number', stock_after: 'number', actor_name: 'string' }], meta: '<Pagination>' } },
+        response: { data: [{ id: 'string (uuid)', created_at: 'datetime', type: '"sale" | "adjustment" | "opname" | "transfer_in" | "transfer_out" | "return"', reference: 'string', quantity_change: 'number', stock_after: 'number', actor_name: 'string' }], meta: '<Pagination>' } },
     ],
   });
 
@@ -153,85 +148,6 @@
       { key: 'sort_order', label: 'Sort order', type: 'number' },
       { key: 'product_count', label: 'Products', type: 'number', form: false },
       { key: 'description', label: 'Description', type: 'textarea', col: 12 },
-    ],
-  });
-
-  const customerFields = [
-    { key: 'name', label: 'Full name', type: 'text', required: true },
-    { key: 'phone', label: 'Phone', type: 'tel' },
-    { key: 'email', label: 'Email', type: 'email' },
-    { key: 'code', label: 'Customer code', type: 'text', help: 'Used for barcode/QR lookup at the cashier.' },
-    { key: 'customer_type_id', label: 'Customer type', type: 'select', lookup: lk.customerTypes },
-    { key: 'birth_date', label: 'Birth date', type: 'date', list: false },
-    { key: 'points', label: 'Points', type: 'number', form: false },
-    { key: 'receivable_balance', label: 'Outstanding credit', type: 'money', form: false },
-    { key: 'address', label: 'Address', type: 'textarea', col: 12 },
-    { key: 'note', label: 'Note', type: 'textarea', col: 12, list: false },
-  ];
-  L.register({
-    kind: 'crud', id: 'customers', title: 'Customers', singular: 'Customer', icon: 'fa-solid fa-user-group',
-    endpoint: '/customers', ops: ['list', 'create', 'read', 'update', 'delete', 'bulk_delete', 'import', 'export'],
-    searchPlaceholder: 'Search name, phone, email or code',
-    filters: [{ key: 'customer_type_id', label: 'Customer type', type: 'select', lookup: lk.customerTypes }],
-    columns: [
-      { key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' }, { key: 'address', label: 'Address' },
-      { key: 'points', label: 'Points', format: 'number' }, { key: 'code', label: 'Code' }, { key: 'customer_type.name', label: 'Customer type' },
-    ],
-    fields: customerFields,
-    toolbar: [
-      { id: 'qr', label: 'Export QR codes', icon: 'fa-solid fa-qrcode', method: 'GET', path: '/customers/qr-codes', download: 'customer-qr-codes.pdf',
-        summary: 'Printable QR card for each customer code.',
-        form: [{ key: 'customer_ids', label: 'Customers (empty = all)', type: 'multiselect', lookup: lk.customers, col: 12 }, { key: 'layout', label: 'Layout', type: 'select', options: ['a4_grid', 'card'], default: 'a4_grid' }] },
-      { id: 'import_points', label: 'Import points', icon: 'fa-solid fa-coins', method: 'POST', path: '/customers/points/import', upload: true, success: 'Points imported',
-        summary: 'Bulk set/add points from a spreadsheet (columns: code, points).',
-        form: [{ key: 'file', label: 'Spreadsheet (.xlsx)', type: 'file', accept: '.xlsx,.csv', required: true, col: 12 }, { key: 'mode', label: 'Mode', type: 'select', options: [{ value: 'add', label: 'Add to current points' }, { value: 'set', label: 'Replace current points' }], default: 'add' }],
-        response: { data: { updated: 'integer', failed: 'integer', errors: [{ row: 'integer', message: 'string' }] } } },
-    ],
-    rowActions: [
-      { id: 'points', label: 'Adjust points', icon: 'fa-solid fa-coins', method: 'POST', path: '/customers/{id}/points', success: 'Points updated',
-        form: [{ key: 'mode', label: 'Mode', type: 'select', required: true, default: 'add', options: [{ value: 'add', label: 'Add' }, { value: 'subtract', label: 'Subtract' }] }, { key: 'points', label: 'Points', type: 'number', required: true, min: 1 }, { key: 'note', label: 'Note', type: 'textarea', col: 12 }],
-        summary: 'Manually add or subtract loyalty points.', response: { data: { points: 'integer' } } },
-      { id: 'point_history', label: 'Point history', icon: 'fa-solid fa-clock-rotate-left', onClick: async (row) => {
-        const d = UI.modal({ title: T('Point history') + ' · ' + row.name, body: UI.spinner(), size: 'lg', footer: '<button class="btn btn-light" data-bs-dismiss="modal">' + T('Close') + '</button>' });
-        try {
-          const r = await Api.get('/customers/' + row.id + '/point-history', { per_page: 100 });
-          const cols = [{ key: 'created_at', label: 'Date', format: 'datetime' }, { key: 'type', label: 'Type' }, { key: 'points', label: 'Points', format: 'number' }, { key: 'balance_after', label: 'Balance', format: 'number' }, { key: 'reference', label: 'Reference' }, { key: 'note', label: 'Note' }];
-          d.body.innerHTML = (r.data || []).length ? '<table class="table table-sm"><thead><tr>' + cols.map((c) => '<th>' + T(c.label) + '</th>').join('') + '</tr></thead><tbody>' + r.data.map((x) => '<tr>' + cols.map((c) => '<td>' + UI.formatValue(c, x) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : UI.emptyState('No point history');
-        } catch (e) { d.body.innerHTML = UI.emptyState(e.message, 'fa-triangle-exclamation'); }
-      } },
-    ],
-    endpoints: [
-      { method: 'GET', path: '/customers/{id}/point-history', summary: 'Point ledger for one customer.', query: { page: 'integer', per_page: 'integer' },
-        response: { data: [{ id: 'string (uuid)', created_at: 'datetime', type: '"earned" | "redeemed" | "adjusted" | "expired"', points: 'integer', balance_after: 'integer', reference: 'string|null', note: 'string|null' }], meta: '<Pagination>' } },
-    ],
-  });
-
-  L.register({
-    kind: 'crud', id: 'customer-types', title: 'Customer Types', singular: 'Customer type', icon: 'fa-solid fa-id-badge', plugin: 'business',
-    description: 'Group customers (e.g. Member, Reseller) to give them special prices or discounts.',
-    endpoint: '/customer-types', ops: ['list', 'create', 'read', 'update', 'delete'],
-    fields: [
-      { key: 'name', label: 'Name', type: 'text', required: true },
-      { key: 'discount_type', label: 'Automatic discount type', type: 'select', options: O.discountType },
-      { key: 'discount_value', label: 'Discount value', type: 'number', min: 0 },
-      { key: 'point_multiplier', label: 'Point multiplier', type: 'number', default: 1, step: '0.1', min: 0 },
-      { key: 'customer_count', label: 'Customers', type: 'number', form: false },
-      { key: 'description', label: 'Description', type: 'textarea', col: 12 },
-    ],
-  });
-
-  L.register({
-    kind: 'crud', id: 'suppliers', title: 'Suppliers', singular: 'Supplier', icon: 'fa-solid fa-truck-field',
-    endpoint: '/suppliers', ops: ['list', 'create', 'read', 'update', 'delete', 'bulk_delete', 'import', 'export'],
-    searchPlaceholder: 'Search supplier',
-    fields: [
-      { key: 'name', label: 'Name', type: 'text', required: true },
-      { key: 'contact_person', label: 'Contact person', type: 'text' },
-      { key: 'phone', label: 'Phone', type: 'tel' },
-      { key: 'email', label: 'Email', type: 'email' },
-      { key: 'code', label: 'Supplier code', type: 'text' },
-      { key: 'payable_balance', label: 'Outstanding debt', type: 'money', form: false },
-      { key: 'address', label: 'Address', type: 'textarea', col: 12 },
     ],
   });
 
@@ -259,13 +175,12 @@
 
   L.register({
     kind: 'crud', id: 'fees', title: 'Fee Module', singular: 'Fee', icon: 'fa-solid fa-hand-holding-dollar',
-    description: 'Extra charges the cashier can add to a sale or purchase (packaging, delivery, etc.).',
+    description: 'Extra charges the cashier can add to a sale (packaging, delivery, etc.).',
     endpoint: '/fees', ops: ['list', 'create', 'read', 'update', 'delete'],
     fields: [
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'amount_type', label: 'Type', type: 'select', options: O.discountType, default: 'amount', required: true },
       { key: 'amount', label: 'Amount', type: 'number', required: true, min: 0 },
-      { key: 'applies_to', label: 'Applies to', type: 'select', options: [{ value: 'sale', label: 'Sales' }, { value: 'purchase', label: 'Purchases' }, { value: 'both', label: 'Both' }], default: 'sale' },
     ],
   });
 
@@ -276,61 +191,6 @@
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'is_active', label: 'Active', type: 'switch', default: true },
       { key: 'current_shift_status', label: 'Shift', type: 'text', form: false },
-    ],
-  });
-
-  L.register({
-    kind: 'crud', id: 'promotions', title: 'Promotions', singular: 'Promotion', icon: 'fa-solid fa-bullhorn', plugin: 'business',
-    description: 'Time-limited deals applied automatically at checkout.',
-    endpoint: '/promotions', ops: ['list', 'create', 'read', 'update', 'delete'],
-    tabs: { key: 'status', options: [{ value: '', label: 'All' }, { value: 'active', label: 'Active' }, { value: 'scheduled', label: 'Scheduled' }, { value: 'ended', label: 'Ended' }] },
-    columns: [{ key: 'name', label: 'Name' }, { key: 'type', label: 'Type', type: 'select', options: [{ value: 'product_discount', label: 'Product discount' }, { value: 'buy_x_get_y', label: 'Buy X get Y' }, { value: 'minimum_purchase', label: 'Minimum purchase' }] }, { key: 'start_date', label: 'Starts', format: 'date' }, { key: 'end_date', label: 'Ends', format: 'date' }, { key: 'is_active', label: 'Active', format: 'boolean' }],
-    fields: [
-      { key: 'name', label: 'Name', type: 'text', required: true },
-      { key: 'type', label: 'Promotion type', type: 'select', required: true, default: 'product_discount', options: [{ value: 'product_discount', label: 'Product discount' }, { value: 'buy_x_get_y', label: 'Buy X get Y' }, { value: 'minimum_purchase', label: 'Minimum purchase discount' }] },
-      { key: 'start_date', label: 'Start date', type: 'date', required: true },
-      { key: 'end_date', label: 'End date', type: 'date', required: true },
-      { key: 'start_time', label: 'Daily start time', type: 'time' },
-      { key: 'end_time', label: 'Daily end time', type: 'time' },
-      { key: 'days', label: 'Active days', type: 'multiselect', options: O.weekdays },
-      { key: 'customer_type_ids', label: 'Only for customer types', type: 'multiselect', lookup: lk.customerTypes },
-      { key: 'discount_type', label: 'Discount type', type: 'select', options: O.discountType, showIf: { key: 'type', in: ['product_discount', 'minimum_purchase'] } },
-      { key: 'discount_value', label: 'Discount value', type: 'number', min: 0, showIf: { key: 'type', in: ['product_discount', 'minimum_purchase'] } },
-      { key: 'minimum_purchase', label: 'Minimum purchase', type: 'money', showIf: { key: 'type', in: ['minimum_purchase'] } },
-      { key: 'buy_quantity', label: 'Buy quantity (X)', type: 'number', showIf: { key: 'type', in: ['buy_x_get_y'] } },
-      { key: 'get_quantity', label: 'Free quantity (Y)', type: 'number', showIf: { key: 'type', in: ['buy_x_get_y'] } },
-      { key: 'products', label: 'Products', type: 'items', showIf: { key: 'type', in: ['product_discount', 'buy_x_get_y'] },
-        fields: [{ key: 'product_id', label: 'Product', type: 'select', lookup: lk.products }, { key: 'free_product_id', label: 'Free product (Buy X get Y)', type: 'select', lookup: lk.products }] },
-      { key: 'is_active', label: 'Active', type: 'switch', default: true },
-      { key: 'description', label: 'Description', type: 'textarea', col: 12 },
-    ],
-  });
-
-  L.register({
-    kind: 'settings', id: 'points', title: 'Loyalty Points', icon: 'fa-solid fa-star', plugin: 'business',
-    description: 'How customers earn and redeem points.', endpoint: '/settings/points',
-    fields: [
-      { key: 'is_enabled', label: 'Enable loyalty points', type: 'switch', col: 12 },
-      { key: 'earn_spend_amount', label: 'For every purchase of', type: 'money', min: 0 },
-      { key: 'earn_points', label: 'Customer earns (points)', type: 'number', min: 0 },
-      { key: 'redeem_point_value', label: 'Value of 1 point when redeemed', type: 'money', min: 0 },
-      { key: 'minimum_redeem_points', label: 'Minimum points to redeem', type: 'number', min: 0 },
-      { key: 'expiry_days', label: 'Points expire after (days, 0 = never)', type: 'number', min: 0 },
-      { key: 'earn_on_credit_sales', label: 'Earn points on unpaid (credit) sales', type: 'switch' },
-    ],
-  });
-
-  L.register({
-    kind: 'crud', id: 'commissions', title: 'Staff Commissions', singular: 'Commission rule', icon: 'fa-solid fa-sack-dollar', plugin: 'business',
-    endpoint: '/commissions', ops: ['list', 'create', 'read', 'update', 'delete'],
-    fields: [
-      { key: 'name', label: 'Name', type: 'text', required: true },
-      { key: 'basis', label: 'Calculated per', type: 'select', required: true, default: 'product', options: [{ value: 'product', label: 'Product sold' }, { value: 'transaction', label: 'Transaction' }] },
-      { key: 'type', label: 'Commission type', type: 'select', options: O.discountType, required: true, default: 'percent' },
-      { key: 'value', label: 'Value', type: 'number', required: true, min: 0 },
-      { key: 'staff_ids', label: 'Staff', type: 'multiselect', lookup: lk.staff },
-      { key: 'product_ids', label: 'Products (empty = all)', type: 'multiselect', lookup: lk.products, showIf: { key: 'basis', in: ['product'] } },
-      { key: 'is_active', label: 'Active', type: 'switch', default: true },
     ],
   });
 

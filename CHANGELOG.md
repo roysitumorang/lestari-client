@@ -2,6 +2,32 @@
 
 Notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+The back office now fits one shop run by an owner and cashiers. It needs the `lestari-backend` version with the same changes.
+
+### Removed
+
+- Purchases, purchase returns and their reports, and the stock valuation setting, which did nothing
+- Customers, customer types, suppliers, payables, receivables and credit sales
+- Promotions, loyalty points, commissions, attendance, access rights and support access
+- Phone number verification
+- Reward missions, billing, plugins, storage, referral, integrations, loans, PPOB, e-catalog, online store, link page and QR order
+- Reports: visitors, points, promotions, MDR fees, PPOB and store ratings
+
+### Changed
+
+- **Variants have real stock.** Each variant of a product has its own price, cost, SKU, barcode and stock, which sales, returns, stock opname and transfers count. The product list shows them under their product, and lists of products to choose from name each variant
+- **Stock can be edited on the product form**, for each variant too, together with its cost and price. That is how goods bought are entered. Sales made while the form is open keep counting
+- A product or variant saved without a barcode gets a retail one (EAN-13) for use in the shop, and barcode sheets print it that way
+- **Branch screens are hidden** until the backend runs with `BRANCHES_ENABLED=1`
+- A shorter menu: products and stock together, and cashier accounts, discounts, taxes, fees and cash drawers under Settings
+- Cashiers who sign in here see only their profile and notifications
+- The shift report shows cash refunds, expenses, the counted notes and coins, and the reason for a difference
+- Shift expenses appear in Cash In & Out, where they cannot be edited or deleted
+
+From 80 to 39 screens and from 332 to 169 endpoints.
+
 ## 1.0.0 - 2026-12-26
 
 First release of the Lestari back-office web client.

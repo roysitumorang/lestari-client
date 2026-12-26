@@ -9,6 +9,9 @@
  *   required   boolean
  *   encode     false = send a password-type field as typed (PINs); other password fields are sent base64-encoded
  *   options    ['a','b'] or [{ value, label }]           (select / multiselect)
+ *   keepId     items: rows keep the id of the record they came from
+ *   sendShown  number: an edit also sends the value the form showed, as `<key>_shown`, so the server can apply the difference
+ *   requiredUnless  key of an items field: `required` only counts while that list is empty
  *   lookup     { endpoint, value: 'id', label: 'name' }  (select options loaded from the API)
  *   fields     sub-fields for type 'items' (array of objects edited as a table)
  *   col        bootstrap column width (1-12, default 6)
@@ -217,7 +220,7 @@
 
   function itemRow(f, r) {
     r = r || {};
-    return '<tr>' + f.fields.map((s) => {
+    return '<tr' + (f.keepId && r.id ? ' data-id="' + esc(r.id) + '"' : '') + '>' + f.fields.map((s) => {
       const v = r[s.key] === undefined ? s.default : r[s.key];
       let inp;
       if (s.type === 'select' || s.type === 'lookup') {
@@ -227,7 +230,7 @@
         inp = '<input type="checkbox" class="form-check-input" data-sub="' + s.key + '"' + (v ? ' checked' : '') + '>';
       } else {
         const t = ['number', 'money', 'percent'].includes(s.type) ? 'number' : (s.type === 'date' ? 'date' : 'text');
-        inp = '<input type="' + t + '" step="any" class="form-control form-control-sm" data-sub="' + s.key + '" value="' + esc(v) + '">';
+        inp = '<input type="' + t + '" step="any" class="form-control form-control-sm" data-sub="' + s.key + '" value="' + esc(v) + '"' + (s.sendShown && r.id ? ' data-shown="' + esc(v) + '"' : '') + '>';
       }
       return '<td>' + inp + '</td>';
     }).join('') + '<td><button type="button" class="btn btn-sm btn-link text-danger" data-del-item aria-label="' + T('Remove row') + '"><i class="fa-solid fa-trash"></i></button></td></tr>';
@@ -329,10 +332,11 @@
         if (!raw && box.hidden) return;
         if (f.type === 'items') {
           out[f.key] = [...box.querySelectorAll('tbody tr')].map((tr) => {
-            const o = {};
+            const o = tr.dataset.id ? { id: tr.dataset.id } : {};
             f.fields.forEach((s) => {
               const i = tr.querySelector('[data-sub="' + s.key + '"]');
               o[s.key] = castValue(s, s.type === 'switch' ? i.checked : i.value);
+              if (i.dataset.shown) o[s.key + '_shown'] = Number(i.dataset.shown);
             });
             return o;
           });
@@ -344,6 +348,7 @@
         if (f.type === 'switch') out[f.key] = inp.checked;
         else if (f.type === 'multiselect') out[f.key] = [...inp.selectedOptions].map((o) => castScalar(o.value));
         else out[f.key] = castValue(f, inp.value);
+        if (f.sendShown && values.id && values[f.key] != null) out[f.key + '_shown'] = Number(values[f.key]);
       });
       return out;
     }
@@ -368,6 +373,7 @@
         if (!f.required || f.type === 'heading') return;
         const v = cur[f.key];
         if (v === undefined) return; // hidden
+        if (f.requiredUnless && (cur[f.requiredUnless] || []).length) return;
         if (v === null || v === '' || (Array.isArray(v) && !v.length)) { errs[f.key] = [T('Required')]; ok = false; }
       });
       setErrors(errs);

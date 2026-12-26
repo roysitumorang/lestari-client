@@ -6,6 +6,7 @@
  *
  *   node tools/mock-server.js    then open http://localhost:5500/
  * Login with any email/password.
+ * BRANCHES_ENABLED=1 also shows the pages about several branches.
  */
 'use strict';
 const http = require('http');
@@ -58,7 +59,7 @@ function sample(t, key, i) {
 function apiResponse(method, url) {
   const p = url.pathname.slice(PREFIX.length) || '/';
   if (method === 'POST' && p === '/auth/login') return [200, { data: { access_token: 'mock-access', refresh_token: 'mock-refresh', token_type: 'Bearer', expires_in: 3600, user: { id: mockId('user', 1), name: 'Owner' } } }];
-  if (method === 'GET' && p === '/auth/me') return [200, { data: { id: mockId('user', 1), name: 'Demo Owner', email: 'owner@example.com', role: 'owner', permissions: [], store: { id: mockId('store', 1), name: 'Toko Lestari', plan: 'pro' }, branch: { id: mockId('branch', 1), name: 'Head office', is_head_office: true }, active_plugins: ['business', 'attendance'] } }];
+  if (method === 'GET' && p === '/auth/me') return [200, { data: { id: mockId('user', 1), name: 'Demo Owner', email: 'owner@example.com', role: 'owner', store: { id: mockId('store', 1), name: 'Toko Lestari' }, branch: { id: mockId('branch', 1), name: 'Head office', is_head_office: true }, features: { branches: process.env.BRANCHES_ENABLED === '1' } } }];
   if (method === 'GET' && p === '/dashboard') {
     const hourly = Array.from({ length: 24 }, (_, h) => ({ hour: String(h).padStart(2, '0') + ':00', transaction_count: h > 7 && h < 22 ? (h * 7) % 13 : 0, revenue: h > 7 && h < 22 ? ((h * 37) % 23) * 50000 : 0, profit: h > 7 && h < 22 ? ((h * 37) % 23) * 12000 : 0 }));
     return [200, { data: { date: '2026-11-08', summary: { transaction_count: 96, revenue: 7450000, profit: 1820000, compared_to_previous: { transaction_count: 12.5, revenue: -3.2, profit: 4 } }, hourly, top_products: [{ name: 'Paracetamol 500mg', quantity: 42, revenue: 420000 }], low_stock: [{ name: 'Vitamin C', stock: 2, minimum_stock: 10 }], alerts: [{ type: 'store_location', message: 'Your store has no map location yet.', action_label: 'Set location', action_route: 'store' }] } }];

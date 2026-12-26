@@ -20,18 +20,13 @@ const SCRIPTS = [
   'js/config.js', 'js/core/i18n.js', 'js/core/registry.js', 'js/core/api.js', 'js/core/ui.js', 'js/core/charts.js',
   'js/components/actions.js', 'js/components/crud.js', 'js/components/report.js', 'js/components/settings.js',
   'js/modules/_common.js', 'js/modules/dashboard.js', 'js/modules/database.js', 'js/modules/transactions.js',
-  'js/modules/reports.js', 'js/modules/branches.js', 'js/modules/settings.js', 'js/modules/commerce.js', 'js/menu.js',
+  'js/modules/reports.js', 'js/modules/branches.js', 'js/modules/settings.js', 'js/modules/notifications.js', 'js/menu.js',
 ];
 
 const DATA_VALUES = [
-  'owner', 'administrator', 'manager', 'cashier', 'active', 'inactive', 'invited', 'revoked', 'present', 'late', 'absent', 'leave',
-  'pending', 'paid', 'unpaid', 'partially_paid', 'completed', 'success', 'failed', 'cancelled', 'expired', 'submitted', 'queued',
-  'approved', 'rejected', 'processing', 'shipped', 'delivered', 'received', 'in_transit', 'draft', 'claimed', 'available',
-  'in_progress', 'trial', 'refunded', 'void', 'earned', 'redeemed', 'adjusted', 'adjustment', 'opname', 'sale', 'purchase', 'return',
-  'transfer_in', 'transfer_out', 'income', 'expense', 'payable', 'receivable', 'prepaid', 'postpaid', 'cash', 'qris', 'debit',
-  'bank', 'bank_transfer', 'virtual_account', 'e_wallet', 'top_up', 'coin_topup', 'subscription', 'storage', 'online_order',
-  'online_store', 'direct', 'back_office', 'percent', 'amount', 'product_discount', 'minimum_purchase', 'basic', 'pro', 'business',
-  'pulsa', 'data', 'pln_token', 'pln_postpaid', 'e_money', 'game_voucher', 'gas_postpaid', 'internet_tv', 'streaming', 'bpjs', 'pdam', 'telkom',
+  'owner', 'cashier', 'invited', 'active', 'disabled', 'pending', 'completed', 'approved', 'rejected', 'accepted', 'queued',
+  'adjustment', 'opname', 'sale', 'return', 'void', 'refund', 'cash_entry', 'transfer_in', 'transfer_out', 'income', 'expense', 'in', 'out',
+  'cash', 'qris', 'debit', 'credit_card', 'bank_transfer', 'e_wallet', 'other', 'percent', 'amount', 'back_office',
 ];
 
 function walk(dir, ext, out = []) {
