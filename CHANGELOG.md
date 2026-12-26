@@ -1,0 +1,37 @@
+# Changelog
+
+Notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-26
+
+First release of the Lestari back-office web client.
+
+### Highlights
+
+- **80 screens** covering products, stock, customers, suppliers, sales, purchases, debts, promotions, reports, branches, staff, online orders and billing
+- **No build step:** plain HTML, JavaScript and Bootstrap 5, served by any static web server
+- **Exports** of lists and reports, with receipts and invoices as PDF
+- **Two languages:** English and Bahasa Indonesia, shared with the account's setting in the Android app
+- **Documented contract:** `ENDPOINTS.md` lists all 332 endpoints the client uses, generated from the screens themselves
+- **Mock API** to try the client without a backend: `node tools/mock-server.js`
+
+### Requirements
+
+- `lestari-backend` v1.0.0
+- A current browser with access to `cdn.jsdelivr.net`, which serves Bootstrap and Font Awesome
+- Node.js only for the scripts in `tools/`
+
+### Getting started
+
+1. Set `apiBaseUrl` in `js/config.js` to your API address.
+2. Serve the folder with any static web server. If the API is on another host, add the client's address to the backend's `CORS_ORIGINS`.
+3. For production, `deploy/nginx/lestari.conf` serves the client and the API on one HTTPS host with security headers and a limit on sign-in attempts.
+
+### Known limitations
+
+- Passwords are base64-encoded before they are sent, which is not encryption. Serve the client and the API over HTTPS.
+- This is the back office, not a cashier app: sales are viewed here but recorded through the API.
+
+### Works with
+
+`lestari-backend` v1.0.0 (required) and `lestari-mobile` v1.0.0
