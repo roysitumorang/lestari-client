@@ -26,7 +26,7 @@
         UI.errorToast(e);
       }
       this.refreshBadge();
-      Api.get('/settings/display').then((r) => this.applyDisplay(r.data || {})).catch(() => {});
+      if (this.user && this.user.role !== 'cashier') Api.get('/settings/display').then((r) => this.applyDisplay(r.data || {})).catch(() => {});
       window.addEventListener('hashchange', () => this.route());
       this.route();
     },
@@ -39,7 +39,7 @@
       document.querySelector('[data-user-role]').textContent = (me.branch && me.branch.name ? me.branch.name + ' · ' : '') + T(me.role || '');
       document.querySelector('[data-store-name]').textContent = (me.store && me.store.name) || cfg.appName;
       if (me.avatar_url) { const a = document.querySelector('[data-avatar]'); a.src = me.avatar_url; a.hidden = false; }
-      this.markPlugins();
+      this.renderSidebar();
       this.loadBranches();
       return me;
     },
@@ -55,6 +55,7 @@
 
     async loadBranches() {
       const box = document.querySelector('[data-branches]');
+      if (!(this.user.features || {}).branches || this.user.role !== 'owner') { box.closest('.dropdown').hidden = true; Api.store.set(K.branch, null); return; }
       try {
         const rows = (await Api.get('/branches', { per_page: 100 })).data || [];
         if (rows.length < 2) { box.closest('.dropdown').hidden = true; return; }
@@ -84,19 +85,30 @@
       if (d.language && I18n.LANGS[d.language]) I18n.setLang(d.language);
     },
 
-    /** Change language: save it to the account (best effort — staff may not edit settings), then reload. */
+    /** Change language: save it to the account (best effort — cashiers may not edit settings), then reload. */
     async setLanguage(l) {
       const d = Object.assign(safeJson(Api.store.get(K.theme)) || {}, { language: l });
       Api.store.set(K.theme, JSON.stringify(d));
-      try { await Api.put('/settings/display', { language: l }); } catch (_) { /* keep the local choice */ }
+      try { if (!this.user || this.user.role !== 'cashier') await Api.put('/settings/display', { language: l }); } catch (_) { /* keep the local choice */ }
       I18n.setLang(l);
     },
 
-    markPlugins() {
-      const active = new Set((this.user && this.user.active_plugins) || []);
-      document.querySelectorAll('[data-nav-plugin]').forEach((a) => {
-        a.querySelector('.plugin-tag').hidden = active.has(a.dataset.navPlugin);
-      });
+    /** The definition without the fields and buttons the signed-in user has no use for. */
+    fit(def) {
+      const owner = !this.user || this.user.role !== 'cashier';
+      const keep = (x) => (owner || !x.ownerOnly) && (!x.feature || !!((this.user || {}).features || {})[x.feature]);
+      const out = Object.assign({}, def);
+      ['fields', 'toolbar', 'rowActions'].forEach((k) => { if (def[k]) out[k] = def[k].filter(keep); });
+      if (!owner && def.id === 'profile') out.info = T('Sell with the Lestari app on Android. Here you can change your own profile and read notifications.');
+      return out;
+    },
+
+    /** Whether the signed-in user sees a page or menu group: optional parts follow GET /auth/me → features, and a
+     *  cashier, who sells in the Android app, only sees the pages marked `cashier`. */
+    allowed(def) {
+      const me = this.user || safeJson(Api.store.get(K.user)) || {};
+      if (def.feature && !(me.features || {})[def.feature]) return false;
+      return me.role !== 'cashier' || !!def.cashier || !def.id;
     },
 
     go(id, force) {
@@ -106,32 +118,18 @@
 
     route() {
       const id = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'dashboard';
-      const def = L.getPage(id) || L.getPage('dashboard');
+      const known = [L.getPage(id), L.getPage('dashboard'), L.getPage('profile')];
+      const def = this.fit(known.find((d) => d && this.allowed(d)));
       const main = document.getElementById('main');
       this.current = def.id;
       document.title = def.title + ' · ' + cfg.appName;
-      document.querySelectorAll('.nav-link[data-page]').forEach((a) => {
-        const on = a.dataset.page === def.id;
-        a.classList.toggle('active', on);
-        if (on) {
-          a.setAttribute('aria-current', 'page');
-          let p = a.parentElement.closest('.collapse');
-          while (p) { p.classList.add('show'); const t = document.querySelector('[data-bs-target="#' + p.id + '"]'); if (t) t.setAttribute('aria-expanded', 'true'); p = p.parentElement.closest('.collapse'); }
-        } else a.removeAttribute('aria-current');
-      });
+      this.markActive();
       document.querySelector('[data-breadcrumb]').innerHTML = breadcrumb(def.id);
       const oc = bootstrap.Offcanvas.getInstance(document.getElementById('sidebar'));
       if (oc) oc.hide();
       // dialogs belong to the page that opened them
       document.querySelectorAll('.modal').forEach((m) => { const inst = bootstrap.Modal.getInstance(m); if (inst) inst.hide(); else m.remove(); });
 
-      // plugin gate
-      if (def.plugin && this.user && !(this.user.active_plugins || []).includes(def.plugin)) {
-        main.innerHTML = CrudPage.pageHeader(def) + '<div class="card"><div class="card-body text-center py-5"><i class="fa-solid fa-lock fa-2x text-muted mb-3"></i>' +
-          '<h2 class="h5">' + E(T('This feature needs the {plugin} plugin', { plugin: def.plugin })) + '</h2><p class="text-muted">' + T('Subscribe or start a 7-day trial to unlock it.') + '</p>' +
-          '<a class="btn btn-primary" href="#/plugins">' + T('See plugins') + '</a></div></div>';
-        return;
-      }
       main.innerHTML = '';
       const view = document.createElement('div');
       view.className = 'view';
@@ -149,25 +147,41 @@
       window.scrollTo(0, 0);
     },
 
+    /** Highlights the current page in the sidebar and opens the groups around it. */
+    markActive() {
+      document.querySelectorAll('.nav-link[data-page]').forEach((a) => {
+        const on = a.dataset.page === this.current;
+        a.classList.toggle('active', on);
+        if (on) {
+          a.setAttribute('aria-current', 'page');
+          let p = a.parentElement.closest('.collapse');
+          while (p) { p.classList.add('show'); const t = document.querySelector('[data-bs-target="#' + p.id + '"]'); if (t) t.setAttribute('aria-expanded', 'true'); p = p.parentElement.closest('.collapse'); }
+        } else a.removeAttribute('aria-current');
+      });
+    },
+
     renderSidebar() {
       let n = 0;
       const link = (id, depth) => {
         const p = L.getPage(id);
         if (!p) { console.warn('Menu refers to unknown page', id); return ''; }
-        return '<li><a class="nav-link depth-' + depth + '" href="#/' + p.id + '" data-page="' + p.id + '"' + (p.plugin ? ' data-nav-plugin="' + p.plugin + '"' : '') + '>' +
-          (depth === 0 ? '<i class="' + E(p.icon) + ' fa-fw"></i>' : '') + '<span>' + E(p.title) + '</span>' +
-          (p.plugin ? '<span class="plugin-tag" title="' + T('Plugin') + '"><i class="fa-solid fa-crown"></i></span>' : '') + '</a></li>';
+        if (!this.allowed(p)) return '';
+        return '<li><a class="nav-link depth-' + depth + '" href="#/' + p.id + '" data-page="' + p.id + '">' +
+          (depth === 0 ? '<i class="' + E(p.icon) + ' fa-fw"></i>' : '') + '<span>' + E(p.title) + '</span></a></li>';
       };
       const group = (g, depth) => {
+        const items = g.items.map((it) => (typeof it === 'string' ? link(it, depth + 1) : group(it, depth + 1))).join('');
+        if (!items || !this.allowed(g)) return '';
         const cid = 'nav-c' + (++n);
         return '<li><button class="nav-link nav-toggle depth-' + depth + ' collapsed" data-bs-toggle="collapse" data-bs-target="#' + cid + '" aria-expanded="false" aria-controls="' + cid + '">' +
           (g.icon ? '<i class="' + E(g.icon) + ' fa-fw"></i>' : '') + '<span>' + E(g.label) + '</span><i class="fa-solid fa-chevron-down chev"></i></button>' +
-          '<ul class="collapse list-unstyled" id="' + cid + '">' + g.items.map((it) => (typeof it === 'string' ? link(it, depth + 1) : group(it, depth + 1))).join('') + '</ul></li>';
+          '<ul class="collapse list-unstyled" id="' + cid + '">' + items + '</ul></li>';
       };
       document.querySelector('[data-nav]').innerHTML = L.groups.map((g) => {
         if (g.items.length === 1 && typeof g.items[0] === 'string') return link(g.items[0], 0);
         return group(g, 0);
       }).join('');
+      this.markActive();
     },
   };
 

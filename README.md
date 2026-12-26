@@ -1,10 +1,12 @@
 # lestari-client
 
-Back-office web client for the **Lestari** point-of-sale backend, built with plain HTML, vanilla JavaScript, Bootstrap 5 and Font Awesome 7 (both from the jsDelivr CDN, latest 5.x / 7.x). No build step, no framework.
+Web back office of **Lestari**, a point of sale for a small shop, built with plain HTML, vanilla JavaScript, Bootstrap 5 and Font Awesome 7 (both from the jsDelivr CDN, latest 5.x / 7.x). No build step, no framework.
 
-It covers the full back office: dashboard, products and stock, customers and suppliers, discounts/taxes/fees, marketing (promotions, points, commissions), stock opname, sales/purchases/cash, debts and returns, 26 reports, multi-branch management, store/online-store/QR-order/receipt/payment settings, staff and access, e-catalog orders, PPOB, billing, plugins, referral, integrations and loans — 80 screens in total.
+The owner uses it to manage the shop: dashboard, products, stock and stock opname, sales, purchases, cash in and out, returns, 12 reports, cashier accounts, and the settings for the store, receipt, payments, discounts, taxes and fees. Screens for several branches appear when the backend has them switched on (`BRANCHES_ENABLED=1`). It has 43 screens in total.
 
-The API contract the backend must implement is in **[ENDPOINTS.md](ENDPOINTS.md)** (332 endpoints, English `snake_case` attributes).
+Sales are made in the cashier app and viewed here.
+
+The API contract the backend must implement is in **[ENDPOINTS.md](ENDPOINTS.md)** (185 endpoints, English `snake_case` attributes).
 
 ## Run it
 
@@ -89,7 +91,6 @@ js/app.js               session, sidebar, branch switcher, notifications badge, 
 tools/generate-endpoints.js   builds ENDPOINTS.md from the modules (+ --check)
 tools/mock-server.js          fake API generated from the same definitions
 tools/i18n-check.js           lists English text without a Bahasa Indonesia translation (exit 1 if any)
-tools/i18n-export.js          writes the dictionary as JSON (used by lestari-mobile)
 ```
 
 Each screen is a declaration, for example:
@@ -116,8 +117,7 @@ The same declaration renders the screen **and** produces its section of ENDPOINT
    ```
    `--check` fails if any API path called anywhere in `js/` or `index.html` is not documented, or if a screen is missing from the menu.
 3. Translate any new text: write it in English, run `node tools/i18n-check.js`, and add the missing entries to
-   `js/i18n/id.js`. Then refresh the Android copy:
-   `node tools/i18n-export.js ../lestari-mobile/app/src/main/assets/i18n/id.json`.
+   `js/i18n/id.js`.
 
 ## Languages
 
@@ -127,18 +127,21 @@ The back office is available in **English** and **Bahasa Indonesia**.
   `localStorage` (`lestari.lang`) and in the account's display settings (`PUT /settings/display {"language": "id"}`),
   so the web client, the Android app and the server all follow it. Without a stored choice the browser language decides.
 - Every API request sends `Accept-Language: en|id`; the backend answers error messages, notifications and generated
-  files (receipts, invoices, exports) in that language.
+  files (receipts, exports) in that language.
 - English text is the dictionary key. Page definitions are translated once when they are registered, and the shared
   helpers (forms, tables, toasts, dialogs) translate at render time, so declarations stay in plain English:
   ```js
   { key: 'rate', label: 'Rate', type: 'percent' }   // shown as "Tarif" in Bahasa Indonesia
   UI.toast(T('{n} item(s) deleted', { n: 3 }));     // custom code: T = I18n.t, with {placeholders}
   ```
-- Status values from the API (`pending`, `paid`, …) are shown through the dictionary too.
+- Status values from the API (`pending`, `approved`, …) are shown through the dictionary too.
 
 ## Conventions
 
 - Routes are `app.html#/<page-id>`.
 - Session tokens live in `localStorage` (`lestari.token`, `lestari.refresh_token`); the selected branch in `lestari.branch_id`.
-- Screens that need a paid plugin carry `plugin: 'business'` (etc.); they show an upgrade prompt unless `GET /auth/me` lists the plugin in `active_plugins`.
+- **Optional parts:** a screen, menu group, field or button with `feature: 'branches'` is shown only while `GET /auth/me` answers
+  `features.branches: true`, that is while the backend runs with `BRANCHES_ENABLED=1`.
+- **Roles:** the back office is for the owner. A cashier who signs in here sees only the screens marked `cashier: true` (profile
+  and notifications); the backend refuses everything else. `ownerOnly: true` hides a button or field from cashiers.
 - All money is shown in the store currency via `Intl.NumberFormat` (`id-ID`, IDR by default; change in `js/config.js`).

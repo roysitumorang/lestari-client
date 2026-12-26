@@ -2,6 +2,26 @@
 
 Notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+The back office now fits one shop run by an owner and cashiers. It needs the `lestari-backend` version with the same changes.
+
+### Removed
+
+- Customers, customer types, suppliers, payables, receivables and credit sales
+- Promotions, loyalty points, commissions, attendance, access rights and support access
+- Reward missions, billing, plugins, storage, referral, integrations, loans, PPOB, e-catalog, online store, link page and QR order
+- Reports: visitors, points, promotions, fees on purchases, MDR fees, PPOB and store ratings
+
+### Changed
+
+- **Branch screens are hidden** until the backend runs with `BRANCHES_ENABLED=1`
+- A shorter menu: products and stock together, and cashier accounts, discounts, taxes, fees and cash drawers under Settings
+- Cashiers who sign in here see only their profile and notifications
+- Purchases have a note for where the goods were bought
+
+From 80 to 43 screens and from 332 to 185 endpoints.
+
 ## 1.0.0 - 2026-12-26
 
 First release of the Lestari back-office web client.
