@@ -2,11 +2,11 @@
 
 Web back office of **Lestari**, a point of sale for a small shop, built with plain HTML, vanilla JavaScript, Bootstrap 5 and Font Awesome 7 (both from the jsDelivr CDN, latest 5.x / 7.x). No build step, no framework.
 
-The owner uses it to manage the shop: dashboard, products, stock and stock opname, sales, purchases, cash in and out, returns, 12 reports, cashier accounts, and the settings for the store, receipt, payments, discounts, taxes and fees. Screens for several branches appear when the backend has them switched on (`BRANCHES_ENABLED=1`). It has 43 screens in total.
+The owner uses it to manage the shop: dashboard, products, stock and stock opname, sales, cash in and out, returns, 10 reports, cashier accounts, and the settings for the store, receipt, payments, discounts, taxes and fees. Screens for several branches appear when the backend has them switched on (`BRANCHES_ENABLED=1`). It has 39 screens in total.
 
 Sales are made in the cashier app and viewed here.
 
-The API contract the backend must implement is in **[ENDPOINTS.md](ENDPOINTS.md)** (183 endpoints, English `snake_case` attributes).
+The API contract the backend must implement is in **[ENDPOINTS.md](ENDPOINTS.md)** (169 endpoints, English `snake_case` attributes).
 
 ## Run it
 

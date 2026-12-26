@@ -24,7 +24,7 @@
       { key: 'mdr_fees', label: 'MDR fees', format: 'money' }, { key: 'other_expenses', label: 'Expenses', format: 'money' }, { key: 'net_profit', label: 'Net profit', format: 'money' },
     ],
     paginated: false,
-    responseNote: 'summary also contains: discounts, gross_profit, mdr_fees, other_expenses, purchase_total. `totals` holds column sums.',
+    responseNote: 'summary also contains: discounts, gross_profit, mdr_fees, other_expenses. `totals` holds column sums.',
   });
 
   R({
@@ -81,21 +81,6 @@
     chart: { title: 'Net sales by category', type: 'bar', label: 'category_name', source: 'data', format: 'money', series: [{ key: 'net_sales', name: 'Net sales' }] },
     columns: [{ key: 'category_name', label: 'Category' }, { key: 'product_count', label: 'Products', format: 'number' }, { key: 'quantity_sold', label: 'Qty', format: 'number' }, { key: 'gross_sales', label: 'Gross', format: 'money' }, { key: 'net_sales', label: 'Net', format: 'money' }, { key: 'profit', label: 'Profit', format: 'money' }],
     paginated: false,
-  });
-
-  R({
-    id: 'report-daily-purchases', title: 'Daily Purchases', icon: 'fa-solid fa-calendar-week', endpoint: '/reports/daily-purchases', defaultPreset: 'this_month', search: 'Search purchase number',
-    summary: [{ key: 'purchase_count', label: 'Purchases', format: 'number' }, { key: 'grand_total', label: 'Total', format: 'money' }],
-    columns: [{ key: 'date', label: 'Date', format: 'date' }, { key: 'purchase_count', label: 'Purchases', format: 'number' }, { key: 'item_quantity', label: 'Items', format: 'number' }, { key: 'grand_total', label: 'Total', format: 'money' }],
-    paginated: false,
-  });
-
-  R({
-    id: 'report-purchase-transactions', title: 'Purchase Transactions', icon: 'fa-solid fa-list-ul', endpoint: '/reports/purchase-transactions', search: 'Search purchase number',
-    filters: [{ key: 'staff_id', label: 'Recorded by', type: 'select', lookup: lk.staff }],
-    summary: [{ key: 'purchase_count', label: 'Purchases', format: 'number' }, { key: 'grand_total', label: 'Total', format: 'money' }],
-    columns: [{ key: 'purchase_date', label: 'Date', format: 'date' }, { key: 'receipt_number', label: 'Number' }, { key: 'staff_name', label: 'Recorded by' }, { key: 'grand_total', label: 'Total', format: 'money' }],
-    detail: { endpoint: '/purchases/{id}', title: 'Purchase', fields: [{ key: 'receipt_number', label: 'Number' }, { key: 'purchase_date', label: 'Date', type: 'date' }, { key: 'items', label: 'Items', type: 'items', fields: [{ key: 'product_name', label: 'Item' }, { key: 'quantity', label: 'Qty', format: 'number' }, { key: 'unit_cost', label: 'Cost', format: 'money' }, { key: 'subtotal', label: 'Subtotal', format: 'money' }] }, { key: 'grand_total', label: 'Total', type: 'money' }] },
   });
 
   R({

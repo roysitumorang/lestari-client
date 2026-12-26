@@ -51,7 +51,7 @@
         fields: [{ key: 'min_quantity', label: 'Min. qty', type: 'number' }, { key: 'price', label: 'Price', type: 'money' }] },
       { type: 'heading', label: 'Stock' },
       { key: 'track_stock', label: 'Track stock', type: 'switch', default: true, list: false },
-      { key: 'stock', label: 'Current stock', type: 'number', help: 'Only used when creating; adjust later from Stock Management. With variants, each variant has its own stock.' },
+      { key: 'stock', label: 'Current stock', type: 'number', sendShown: true, help: 'Bought goods? Type the new stock here, and the new prices above. With variants, change the stock of each variant below.' },
       { key: 'minimum_stock', label: 'Low-stock alert at', type: 'number', min: 0 },
       { key: 'shelf_location', label: 'Shelf location', type: 'text' },
       { key: 'weight_grams', label: 'Weight (grams)', type: 'number', min: 0 },
@@ -59,7 +59,7 @@
       { key: 'units', label: 'Multiple units', type: 'items', help: 'E.g. sell by box of 12 and by piece.',
         fields: [{ key: 'name', label: 'Unit', type: 'text' }, { key: 'conversion', label: 'Qty of base unit', type: 'number' }, { key: 'selling_price', label: 'Price', type: 'money' }, { key: 'barcode', label: 'Barcode', type: 'text' }] },
       { key: 'variants', label: 'Variants', type: 'items', col: 12, keepId: true, help: 'E.g. sizes or colours. Each has its own price, cost, barcode and stock. A variant that was already sold can be switched off, not removed.',
-        fields: [{ key: 'name', label: 'Variant', type: 'text' }, { key: 'sku', label: 'SKU', type: 'text' }, { key: 'barcode', label: 'Barcode', type: 'text' }, { key: 'selling_price', label: 'Price', type: 'money' }, { key: 'purchase_price', label: 'Cost', type: 'money' }, { key: 'stock', label: 'Stock', type: 'number', createOnly: true }, { key: 'minimum_stock', label: 'Alert at', type: 'number' }, { key: 'is_available', label: 'For sale', type: 'switch', default: true }] },
+        fields: [{ key: 'name', label: 'Variant', type: 'text' }, { key: 'sku', label: 'SKU', type: 'text' }, { key: 'barcode', label: 'Barcode', type: 'text' }, { key: 'selling_price', label: 'Price', type: 'money' }, { key: 'purchase_price', label: 'Cost', type: 'money' }, { key: 'stock', label: 'Stock', type: 'number', sendShown: true }, { key: 'minimum_stock', label: 'Alert at', type: 'number' }, { key: 'is_available', label: 'For sale', type: 'switch', default: true }] },
       { key: 'ingredients', label: 'Recipe / raw materials', type: 'items', help: 'Stock of these products is reduced when this item is sold.',
         fields: [{ key: 'product_id', label: 'Raw material', type: 'select', lookup: lk.products }, { key: 'quantity', label: 'Qty', type: 'number' }, { key: 'unit', label: 'Unit', type: 'select', options: O.unitBase }] },
       { type: 'heading', label: 'Other' },
@@ -134,7 +134,7 @@
     ],
     endpoints: [
       { method: 'GET', path: '/inventory/stocks/{product_id}/movements', summary: 'Stock movement log for one product.', query: { page: 'integer', per_page: 'integer', start_date: 'date?', end_date: 'date?' },
-        response: { data: [{ id: 'string (uuid)', created_at: 'datetime', type: '"sale" | "purchase" | "adjustment" | "opname" | "transfer_in" | "transfer_out" | "return"', reference: 'string', quantity_change: 'number', stock_after: 'number', actor_name: 'string' }], meta: '<Pagination>' } },
+        response: { data: [{ id: 'string (uuid)', created_at: 'datetime', type: '"sale" | "adjustment" | "opname" | "transfer_in" | "transfer_out" | "return"', reference: 'string', quantity_change: 'number', stock_after: 'number', actor_name: 'string' }], meta: '<Pagination>' } },
     ],
   });
 
@@ -175,13 +175,12 @@
 
   L.register({
     kind: 'crud', id: 'fees', title: 'Fee Module', singular: 'Fee', icon: 'fa-solid fa-hand-holding-dollar',
-    description: 'Extra charges the cashier can add to a sale or purchase (packaging, delivery, etc.).',
+    description: 'Extra charges the cashier can add to a sale (packaging, delivery, etc.).',
     endpoint: '/fees', ops: ['list', 'create', 'read', 'update', 'delete'],
     fields: [
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'amount_type', label: 'Type', type: 'select', options: O.discountType, default: 'amount', required: true },
       { key: 'amount', label: 'Amount', type: 'number', required: true, min: 0 },
-      { key: 'applies_to', label: 'Applies to', type: 'select', options: [{ value: 'sale', label: 'Sales' }, { value: 'purchase', label: 'Purchases' }, { value: 'both', label: 'Both' }], default: 'sale' },
     ],
   });
 

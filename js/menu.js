@@ -7,12 +7,11 @@
 
   G({ label: 'Dashboard', icon: 'fa-solid fa-gauge-high', items: ['dashboard'] });
   G({ label: 'Products & Stock', icon: 'fa-solid fa-boxes-stacked', items: ['products', 'categories', 'stock', 'stock-opnames'] });
-  G({ label: 'Transactions', icon: 'fa-solid fa-cart-shopping', items: ['sales', 'purchases', 'finance'] });
+  G({ label: 'Transactions', icon: 'fa-solid fa-cart-shopping', items: ['sales', 'finance'] });
   G({ label: 'Reports', icon: 'fa-solid fa-chart-pie', items: [
     'report-profit-loss', 'report-cash-flow', 'report-capital',
     { label: 'Sales', items: ['report-daily-sales', 'report-sales-transactions', 'report-sales-by-product', 'report-sales-by-category'] },
-    { label: 'Purchases', items: ['report-daily-purchases', 'report-purchase-transactions'] },
-    { label: 'Returns', items: ['sales-returns', 'purchase-returns'] },
+    'sales-returns',
     'report-shifts', 'report-taxes', 'report-fees-sales',
   ] });
   G({ label: 'Branches', icon: 'fa-solid fa-sitemap', feature: 'branches', items: [

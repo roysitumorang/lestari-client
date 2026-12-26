@@ -98,7 +98,6 @@
       { key: 'latitude', label: 'Latitude', type: 'number', step: '0.000001' },
       { key: 'longitude', label: 'Longitude', type: 'number', step: '0.000001' },
       { type: 'heading', label: 'Accounting' },
-      { key: 'stock_valuation_method', label: 'Stock valuation', type: 'select', default: 'average', options: [{ value: 'default', label: 'Last purchase price' }, { value: 'fifo', label: 'FIFO' }, { value: 'lifo', label: 'LIFO' }, { value: 'average', label: 'Weighted average' }], help: 'Changing this recalculates cost of goods for future sales.' },
       { key: 'currency', label: 'Currency', type: 'select', default: 'IDR', options: ['IDR', 'MYR', 'SGD', 'USD', 'AUD', 'EUR'] },
       { key: 'timezone', label: 'Time zone', type: 'select', default: 'Asia/Jakarta', options: ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'] },
     ],
@@ -140,10 +139,10 @@
     kind: 'custom', id: 'reset-data', title: 'Reset Data', icon: 'fa-solid fa-trash-arrow-up',
     endpoints: [
       { method: 'POST', path: '/settings/reset-data/otp', summary: 'Email a one-time code to the owner before a reset.', response: { data: { expires_in: 'integer (seconds)', sent_to: 'string (masked)' } } },
-      { method: 'POST', path: '/settings/reset-data', summary: 'Permanently delete the selected data.', body: { data_types: ['"images" | "products" | "sales" | "purchases" | "staff" | "taxes" | "discounts" | "categories" | "fees" | "shifts"'], scope: '"all" | "year" | "month"', year: 'integer?', month: 'integer? (1-12)', otp: 'string' }, response: { data: { job_id: 'string (uuid)', status: '"queued"' } } },
+      { method: 'POST', path: '/settings/reset-data', summary: 'Permanently delete the selected data.', body: { data_types: ['"images" | "products" | "sales" | "staff" | "taxes" | "discounts" | "categories" | "fees" | "shifts"'], scope: '"all" | "year" | "month"', year: 'integer?', month: 'integer? (1-12)', otp: 'string' }, response: { data: { job_id: 'string (uuid)', status: '"queued"' } } },
     ],
     render: (container) => {
-      const types = [['images', 'Product images'], ['products', 'Products'], ['sales', 'Sales & reports'], ['purchases', 'Purchases'], ['staff', 'Cashier accounts'], ['taxes', 'Taxes'], ['discounts', 'Discounts'], ['categories', 'Categories'], ['fees', 'Fee module'], ['shifts', 'Cashier shifts']];
+      const types = [['images', 'Product images'], ['products', 'Products'], ['sales', 'Sales & reports'], ['staff', 'Cashier accounts'], ['taxes', 'Taxes'], ['discounts', 'Discounts'], ['categories', 'Categories'], ['fees', 'Fee module'], ['shifts', 'Cashier shifts']];
       container.innerHTML = CrudPage.pageHeader({ title: 'Reset Data', icon: 'fa-solid fa-trash-arrow-up', description: 'Permanently delete store data. This cannot be undone.' }) +
         '<div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>' + T('Deleted data cannot be recovered. Download any reports you need first.') + '</div>' +
         '<div class="card"><div class="card-body" data-form></div><div class="card-footer bg-transparent d-flex flex-wrap gap-2 justify-content-end">' +

@@ -1,5 +1,5 @@
 /**
- * TRANSACTIONS group (sales, purchases, cash in/out) plus returns.
+ * TRANSACTIONS group (sales, cash in/out) plus returns.
  */
 (function (root) {
   const L = root.Lestari;
@@ -50,43 +50,11 @@
     ],
   });
 
-  L.register({
-    kind: 'crud', id: 'purchases', title: 'Purchases', singular: 'Purchase', icon: 'fa-solid fa-cart-flatbed',
-    description: 'Stock you bought. Saving a purchase adds the stock and updates the cost of each product.',
-    endpoint: '/purchases', ops: ['list', 'create', 'read', 'update', 'delete', 'export'], titleKey: 'receipt_number',
-    defaultSort: 'purchase_date', defaultOrder: 'desc',
-    searchPlaceholder: 'Search purchase or invoice number',
-    filters: [
-      { key: 'start_date', label: 'From', type: 'date' }, { key: 'end_date', label: 'To', type: 'date' },
-    ],
-    columns: [
-      { key: 'purchase_date', label: 'Date', format: 'date' }, { key: 'receipt_number', label: 'Number' },
-      { key: 'grand_total', label: 'Total', format: 'money' },
-    ],
-    fields: [
-      { key: 'purchase_date', label: 'Date', type: 'date', required: true },
-      { key: 'invoice_number', label: 'Invoice number', type: 'text' },
-      { key: 'payment_method', label: 'Payment method', type: 'select', options: O.salesPaymentMethods, default: 'cash' },
-      { key: 'items', label: 'Items', type: 'items', col: 12,
-        fields: [{ key: 'product_id', label: 'Product', type: 'select', lookup: lk.products }, { key: 'quantity', label: 'Qty', type: 'number' }, { key: 'unit', label: 'Unit', type: 'text' }, { key: 'unit_cost', label: 'Unit cost', type: 'money' }, { key: 'discount_amount', label: 'Discount', type: 'money' }] },
-      { key: 'discount_total', label: 'Invoice discount', type: 'money', min: 0 },
-      { key: 'tax_total', label: 'Tax', type: 'money', min: 0 },
-      { key: 'fee_total', label: 'Other fees', type: 'money', min: 0 },
-      { key: 'grand_total', label: 'Total', type: 'money', form: false },
-      { key: 'note', label: 'Note', type: 'textarea', col: 12, help: 'For example where you bought it.' },
-    ],
-    rowActions: [
-      { id: 'return', label: 'Return items', icon: 'fa-solid fa-arrow-rotate-left', method: 'POST', path: '/purchases/{id}/returns', success: 'Return recorded',
-        form: [{ key: 'items', label: 'Items to return', type: 'items', col: 12, fields: [{ key: 'product_id', label: 'Product', type: 'select', lookup: lk.products }, { key: 'quantity', label: 'Qty', type: 'number' }] }, { key: 'reason', label: 'Reason', type: 'textarea', col: 12 }],
-        summary: 'Send items back; creates a purchase return.', response: { data: '<PurchaseReturn>' } },
-    ],
-  });
-
   const entryTypes = [{ value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }];
   const entryCategory = (v) => UI.esc(v === 'Shift expense' ? T('Shift expense') : v);
   L.register({
     kind: 'crud', id: 'finance', title: 'Cash In & Out', singular: 'Entry', icon: 'fa-solid fa-money-bill-transfer',
-    description: 'Income and expenses outside sales and purchases (rent, salaries, capital injections…). Expenses recorded by cashiers during a shift appear here too and cannot be changed.',
+    description: 'Income and expenses outside sales (rent, salaries, capital injections…). Leave out goods bought for sale: profit already counts their cost when they are sold. Expenses recorded by cashiers during a shift appear here too and cannot be changed.',
     locked: (r) => !!r.shift_id,
     columns: [{ key: 'entry_date', label: 'Date', format: 'date' }, { key: 'type', label: 'Type', type: 'select', options: entryTypes }, { key: 'category', label: 'Category', render: entryCategory }, { key: 'description', label: 'Description' }, { key: 'amount', label: 'Amount', format: 'money' }, { key: 'payment_method', label: 'Paid with', type: 'select', options: O.salesPaymentMethods }],
     endpoint: '/finance-entries', ops: ['list', 'create', 'read', 'update', 'delete', 'export'], titleKey: 'description',
@@ -116,18 +84,6 @@
       { key: 'return_number', label: 'Return number' }, { key: 'receipt_number', label: 'Original receipt' }, { key: 'created_at', label: 'Date', type: 'datetime' },
       { key: 'refund_method', label: 'Refund method' }, { key: 'refund_amount', label: 'Refund', type: 'money' }, { key: 'reason', label: 'Reason' },
       { key: 'items', label: 'Items', type: 'items', fields: [{ key: 'product_name', label: 'Item' }, { key: 'quantity', label: 'Qty', format: 'number' }, { key: 'unit_price', label: 'Price', format: 'money' }, { key: 'subtotal', label: 'Subtotal', format: 'money' }] },
-    ],
-  });
-  L.register({
-    kind: 'crud', id: 'purchase-returns', title: 'Purchase Returns', singular: 'Purchase return', icon: 'fa-solid fa-truck-arrow-right',
-    endpoint: '/purchase-returns', ops: ['list', 'read', 'export'], readOnly: true, titleKey: 'return_number', defaultSort: 'created_at', defaultOrder: 'desc',
-    searchPlaceholder: 'Search purchase number',
-    filters: [{ key: 'start_date', label: 'From', type: 'date' }, { key: 'end_date', label: 'To', type: 'date' }],
-    columns: [{ key: 'created_at', label: 'Date', format: 'datetime' }, { key: 'return_number', label: 'Return no.' }, { key: 'purchase_number', label: 'Purchase' }, { key: 'item_count', label: 'Items', format: 'number' }, { key: 'refund_amount', label: 'Refund', format: 'money' }],
-    fields: [
-      { key: 'return_number', label: 'Return number' }, { key: 'purchase_number', label: 'Purchase' }, { key: 'created_at', label: 'Date', type: 'datetime' },
-      { key: 'refund_method', label: 'Refund method' }, { key: 'refund_amount', label: 'Refund', type: 'money' }, { key: 'reason', label: 'Reason' },
-      { key: 'items', label: 'Items', type: 'items', fields: [{ key: 'product_name', label: 'Item' }, { key: 'quantity', label: 'Qty', format: 'number' }, { key: 'unit_cost', label: 'Cost', format: 'money' }, { key: 'subtotal', label: 'Subtotal', format: 'money' }] },
     ],
   });
 })(window);

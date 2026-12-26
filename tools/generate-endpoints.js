@@ -55,6 +55,8 @@ function enumOf(options) {
   return (options || []).map((o) => (typeof o === 'object' ? o.value : o)).map((v) => (typeof v === 'number' ? String(v) : '"' + v + '"')).join(' | ');
 }
 
+const SHOWN = 'number; on an edit: the value before it, so the server can apply the difference';
+
 function fieldType(f) {
   switch (f.type) {
     case 'number': return 'number';
@@ -78,7 +80,10 @@ function fieldType(f) {
       return [f.options ? enumOf(f.options) : 'string'];
     case 'items': {
       const o = f.keepId ? { id: 'string (uuid); leave out to add one' } : {};
-      (f.fields || []).forEach((s) => setPath(o, s.key, s.format ? formatType(s.format) : fieldType(s)));
+      (f.fields || []).forEach((s) => {
+        setPath(o, s.key, s.format ? formatType(s.format) : fieldType(s));
+        if (s.sendShown) setPath(o, s.key + '_shown', SHOWN);
+      });
       return [o];
     }
     default:
@@ -113,6 +118,7 @@ function bodySchema(fields, opts) {
     if (f.type === 'heading' || f.form === false) return;
     if (opts.writable && f.readonly) return;
     setPath(o, f.key, fieldType(f));
+    if (f.sendShown) setPath(o, f.key + '_shown', SHOWN);
   });
   return o;
 }
@@ -273,7 +279,6 @@ const TYPE_REFS = [
   ['<Product>', 'The `data` object of `GET /products/{id}`.'],
   ['<StockLevel>', 'One row of `GET /inventory/stocks`.'],
   ['<StockOpname>', 'The `data` object of `GET /stock-opnames/{id}`.'],
-  ['<PurchaseReturn>', 'The `data` object of `GET /purchase-returns/{id}`.'],
   ['<StockTransfer>', 'The `data` object of `GET /stock-transfers/{id}`.'],
   ['<Notification>', 'One row of `GET /notifications`.'],
 ];

@@ -25,7 +25,7 @@ const SCRIPTS = [
 
 const DATA_VALUES = [
   'owner', 'cashier', 'invited', 'active', 'disabled', 'pending', 'completed', 'approved', 'rejected', 'accepted', 'queued',
-  'adjustment', 'opname', 'sale', 'purchase', 'return', 'void', 'refund', 'cash_entry', 'transfer_in', 'transfer_out', 'income', 'expense', 'in', 'out',
+  'adjustment', 'opname', 'sale', 'return', 'void', 'refund', 'cash_entry', 'transfer_in', 'transfer_out', 'income', 'expense', 'in', 'out',
   'cash', 'qris', 'debit', 'credit_card', 'bank_transfer', 'e_wallet', 'other', 'percent', 'amount', 'back_office',
 ];
 
