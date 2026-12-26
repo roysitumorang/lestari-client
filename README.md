@@ -6,7 +6,7 @@ The owner uses it to manage the shop: dashboard, products, stock and stock opnam
 
 Sales are made in the cashier app and viewed here.
 
-The API contract the backend must implement is in **[ENDPOINTS.md](ENDPOINTS.md)** (185 endpoints, English `snake_case` attributes).
+The API contract the backend must implement is in **[ENDPOINTS.md](ENDPOINTS.md)** (183 endpoints, English `snake_case` attributes).
 
 ## Run it
 

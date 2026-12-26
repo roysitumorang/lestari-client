@@ -10,6 +10,7 @@ The back office now fits one shop run by an owner and cashiers. It needs the `le
 
 - Customers, customer types, suppliers, payables, receivables and credit sales
 - Promotions, loyalty points, commissions, attendance, access rights and support access
+- Phone number verification
 - Reward missions, billing, plugins, storage, referral, integrations, loans, PPOB, e-catalog, online store, link page and QR order
 - Reports: visitors, points, promotions, fees on purchases, MDR fees, PPOB and store ratings
 
@@ -22,7 +23,7 @@ The back office now fits one shop run by an owner and cashiers. It needs the `le
 - The shift report shows cash refunds, expenses, the counted notes and coins, and the reason for a difference
 - Shift expenses appear in Cash In & Out, where they cannot be edited or deleted
 
-From 80 to 43 screens and from 332 to 185 endpoints.
+From 80 to 43 screens and from 332 to 183 endpoints.
 
 ## 1.0.0 - 2026-12-26
 

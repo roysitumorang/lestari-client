@@ -17,7 +17,6 @@
       { key: 'username', label: 'Username', type: 'text' },
       { key: 'email', label: 'Email', type: 'email', readonly: true, help: 'Contact support to change the login email.' },
       { key: 'phone', label: 'Phone (e.g. +628…)', type: 'tel' },
-      { key: 'phone_verified', label: 'Phone verified', type: 'switch', readonly: true },
       { key: 'birth_year', label: 'Birth year', type: 'number', min: 1900, max: new Date().getFullYear() },
       { key: 'gender', label: 'Gender', type: 'select', options: O.gender },
       { key: 'address', label: 'Address', type: 'textarea', col: 12 },
@@ -25,7 +24,6 @@
     toolbar: [
       { id: 'password', label: 'Change password', icon: 'fa-solid fa-key', method: 'PUT', path: '/auth/password', reload: false, success: 'Password changed',
         form: [{ key: 'current_password', label: 'Current password', type: 'password', required: true, col: 12 }, { key: 'new_password', label: 'New password', type: 'password', required: true, col: 12 }, { key: 'new_password_confirmation', label: 'Repeat new password', type: 'password', required: true, col: 12 }] },
-      { id: 'verify_phone', label: 'Verify phone', icon: 'fa-solid fa-mobile-screen-button', onClick: () => verifyPhone() },
       { id: 'two_factor', label: 'Two-step verification', icon: 'fa-solid fa-shield-halved', onClick: () => twoFactor() },
       { id: 'activity', ownerOnly: true, label: 'Owner activity log', icon: 'fa-solid fa-clock-rotate-left', onClick: () => activityLog('/account/activity-logs', 'Owner activity log') },
       { id: 'deactivate', ownerOnly: true, label: 'Deactivate account', icon: 'fa-solid fa-user-slash', variant: 'danger', method: 'POST', path: '/account/deactivation-requests', success: 'Deactivation requested',
@@ -33,8 +31,6 @@
         response: { data: { id: 'string (uuid)', status: '"pending"', created_at: 'datetime' } } },
     ],
     endpoints: [
-      { method: 'POST', path: '/account/phone-verification', summary: 'Send an OTP to the phone number (SMS or WhatsApp).', body: { phone: 'string', channel: '"sms" | "whatsapp"' }, response: { data: { expires_in: 'integer (seconds)' } } },
-      { method: 'POST', path: '/account/phone-verification/confirm', summary: 'Confirm the phone OTP.', body: { phone: 'string', code: 'string (4–6 digits)' }, response: { data: { phone_verified: 'boolean' } } },
       { method: 'POST', path: '/account/two-factor/setup', summary: 'Start authenticator-app setup.', response: { data: { secret: 'string', otpauth_url: 'string', qr_code_svg: 'string' } } },
       { method: 'POST', path: '/account/two-factor/enable', summary: 'Enable 2FA after confirming a code from the app.', body: { code: 'string (6 digits)' }, response: { data: { enabled: 'boolean', recovery_codes: ['string'] } } },
       { method: 'POST', path: '/account/two-factor/disable', summary: 'Turn 2FA off.', body: { password: 'string (base64)' }, response: { data: { enabled: 'boolean' } } },
@@ -42,23 +38,6 @@
     ],
     afterSave: (data) => { if (window.App) App.refreshUser(); return data; },
   });
-
-  async function verifyPhone() {
-    let phone = '';
-    UI.formModal({
-      title: 'Verify phone number', submitText: 'Send code',
-      fields: [{ key: 'phone', label: 'Phone (+628…)', type: 'tel', required: true, col: 12 }, { key: 'channel', label: 'Send code by', type: 'select', options: [{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'sms', label: 'SMS' }], default: 'whatsapp', col: 12 }],
-      onSubmit: async (d) => {
-        phone = d.phone;
-        await Api.post('/account/phone-verification', d);
-        setTimeout(() => UI.formModal({
-          title: 'Enter verification code', submitText: 'Verify',
-          fields: [{ key: 'code', label: 'Code', type: 'text', required: true, col: 12 }],
-          onSubmit: async (c) => { await Api.post('/account/phone-verification/confirm', { phone, code: c.code }); UI.toast('Phone verified'); App.go('profile', true); },
-        }), 400);
-      },
-    });
-  }
 
   async function twoFactor() {
     try {
