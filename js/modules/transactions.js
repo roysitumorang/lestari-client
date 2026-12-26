@@ -82,17 +82,21 @@
     ],
   });
 
+  const entryTypes = [{ value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }];
+  const entryCategory = (v) => UI.esc(v === 'Shift expense' ? T('Shift expense') : v);
   L.register({
     kind: 'crud', id: 'finance', title: 'Cash In & Out', singular: 'Entry', icon: 'fa-solid fa-money-bill-transfer',
-    description: 'Income and expenses outside sales and purchases (rent, salaries, capital injections…).',
+    description: 'Income and expenses outside sales and purchases (rent, salaries, capital injections…). Expenses recorded by cashiers during a shift appear here too and cannot be changed.',
+    locked: (r) => !!r.shift_id,
+    columns: [{ key: 'entry_date', label: 'Date', format: 'date' }, { key: 'type', label: 'Type', type: 'select', options: entryTypes }, { key: 'category', label: 'Category', render: entryCategory }, { key: 'description', label: 'Description' }, { key: 'amount', label: 'Amount', format: 'money' }, { key: 'payment_method', label: 'Paid with', type: 'select', options: O.salesPaymentMethods }],
     endpoint: '/finance-entries', ops: ['list', 'create', 'read', 'update', 'delete', 'export'], titleKey: 'description',
     defaultSort: 'entry_date', defaultOrder: 'desc',
     tabs: { key: 'type', options: [{ value: '', label: 'All' }, { value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }] },
     filters: [{ key: 'start_date', label: 'From', type: 'date' }, { key: 'end_date', label: 'To', type: 'date' }],
     fields: [
       { key: 'entry_date', label: 'Date', type: 'date', required: true },
-      { key: 'type', label: 'Type', type: 'select', required: true, options: [{ value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }] },
-      { key: 'category', label: 'Category', type: 'text', placeholder: 'Rent, salary, capital…', required: true },
+      { key: 'type', label: 'Type', type: 'select', required: true, options: entryTypes },
+      { key: 'category', label: 'Category', type: 'text', placeholder: 'Rent, salary, capital…', required: true, render: entryCategory },
       { key: 'amount', label: 'Amount', type: 'money', required: true, min: 0 },
       { key: 'payment_method', label: 'Paid with', type: 'select', options: O.salesPaymentMethods },
       { key: 'cash_drawer_id', label: 'Cash drawer', type: 'select', lookup: lk.cashDrawers, list: false },

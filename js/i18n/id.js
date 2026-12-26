@@ -3,6 +3,12 @@
  * Placeholders such as {n} must appear in both. Check coverage with: node tools/i18n-check.js
  */
 window.LESTARI_I18N_ID = {
+  "Income and expenses outside sales and purchases (rent, salaries, capital injections…). Expenses recorded by cashiers during a shift appear here too and cannot be changed.": "Pemasukan dan pengeluaran di luar penjualan dan pembelian (sewa, gaji, tambahan modal…). Pengeluaran yang dicatat kasir selama shift juga tampil di sini dan tidak dapat diubah.",
+  "Cash refunds": "Refund tunai",
+  "Notes and coins at opening": "Uang kertas dan koin saat buka",
+  "Notes and coins at closing": "Uang kertas dan koin saat tutup",
+  "Note or coin": "Pecahan",
+  "Shift expense": "Pengeluaran shift",
   "Sell with the Lestari app on Android. Here you can change your own profile and read notifications.": "Berjualanlah dengan aplikasi Lestari di Android. Di sini Anda dapat mengubah profil sendiri dan membaca notifikasi.",
   "Accounts for the people who sell. A cashier can sell, take returns and open or close a shift, but cannot see cost prices, profit, reports or settings.": "Akun untuk orang yang berjualan. Kasir dapat menjual, menerima retur, serta membuka dan menutup shift, tetapi tidak melihat harga beli, laba, laporan, atau pengaturan.",
   "Cashiers": "Kasir",
@@ -95,9 +101,7 @@ window.LESTARI_I18N_ID = {
   "Cash drawer": "Laci kas",
   "Cash Drawers": "Laci Kas",
   "Cash Flow": "Arus Kas",
-  "Cash in": "Kas masuk",
   "Cash In & Out": "Kas Masuk & Keluar",
-  "Cash out": "Kas keluar",
   "Cash sales": "Penjualan tunai",
   "Cashier": "Kasir",
   "cashier": "kasir",
@@ -249,7 +253,6 @@ window.LESTARI_I18N_ID = {
   "In stock": "Ada stok",
   "Income": "Pemasukan",
   "income": "pemasukan",
-  "Income and expenses outside sales and purchases (rent, salaries, capital injections…).": "Pemasukan dan pengeluaran di luar penjualan dan pembelian (sewa, gaji, tambahan modal…).",
   "Incoming": "Masuk",
   "Indonesia": "Indonesia",
   "Inventory Capital": "Modal Persediaan",

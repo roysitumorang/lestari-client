@@ -106,14 +106,18 @@
     columns: [{ key: 'product_name', label: 'Product' }, { key: 'sku', label: 'SKU' }, { key: 'category_name', label: 'Category' }, { key: 'stock', label: 'Stock', format: 'number' }, { key: 'unit_cost', label: 'Unit cost', format: 'money' }, { key: 'capital_value', label: 'Capital', format: 'money' }],
   });
 
+  const noteFields = [{ key: 'value', label: 'Note or coin', format: 'money' }, { key: 'quantity', label: 'Quantity', format: 'number' }, { key: 'total', label: 'Total', render: (_, r) => UI.fmt.money(r.value * r.quantity) }];
   R({
     id: 'report-shifts', title: 'Shifts', icon: 'fa-solid fa-user-clock', endpoint: '/reports/shifts',
     filters: [{ key: 'cash_drawer_id', label: 'Cash drawer', type: 'select', lookup: lk.cashDrawers }, { key: 'cashier_id', label: 'Cashier', type: 'select', lookup: lk.staff }],
-    columns: [{ key: 'opened_at', label: 'Opened', format: 'datetime' }, { key: 'closed_at', label: 'Closed', format: 'datetime' }, { key: 'cash_drawer_name', label: 'Drawer' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'opening_cash', label: 'Opening', format: 'money' }, { key: 'expected_cash', label: 'Expected', format: 'money' }, { key: 'actual_cash', label: 'Counted', format: 'money' }, { key: 'difference', label: 'Difference', format: 'money' }],
+    columns: [{ key: 'opened_at', label: 'Opened', format: 'datetime' }, { key: 'closed_at', label: 'Closed', format: 'datetime' }, { key: 'cash_drawer_name', label: 'Drawer' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'opening_cash', label: 'Opening', format: 'money' }, { key: 'expected_cash', label: 'Expected', format: 'money' }, { key: 'actual_cash', label: 'Counted', format: 'money' }, { key: 'difference', label: 'Difference', format: 'money' }, { key: 'difference_reason', label: 'Reason' }],
     detail: { endpoint: '/reports/shifts/{id}', title: 'Shift detail', fields: [
       { key: 'cash_drawer_name', label: 'Cash drawer' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'opened_at', label: 'Opened', type: 'datetime' }, { key: 'closed_at', label: 'Closed', type: 'datetime' },
-      { key: 'opening_cash', label: 'Opening cash', type: 'money' }, { key: 'cash_sales', label: 'Cash sales', type: 'money' }, { key: 'cash_in', label: 'Cash in', type: 'money' }, { key: 'cash_out', label: 'Cash out', type: 'money' },
-      { key: 'expected_cash', label: 'Expected cash', type: 'money' }, { key: 'actual_cash', label: 'Counted cash', type: 'money' }, { key: 'difference', label: 'Difference', type: 'money' },
+      { key: 'opening_cash', label: 'Opening cash', type: 'money' }, { key: 'cash_sales', label: 'Cash sales', type: 'money' }, { key: 'cash_refunds', label: 'Cash refunds', type: 'money' }, { key: 'expense_total', label: 'Expenses', type: 'money' },
+      { key: 'expected_cash', label: 'Expected cash', type: 'money' }, { key: 'actual_cash', label: 'Counted cash', type: 'money' }, { key: 'difference', label: 'Difference', type: 'money' }, { key: 'difference_reason', label: 'Reason' },
+      { key: 'expenses', label: 'Expenses', type: 'items', fields: [{ key: 'created_at', label: 'Time', format: 'datetime' }, { key: 'description', label: 'Description' }, { key: 'amount', label: 'Amount', format: 'money' }] },
+      { key: 'opening_denominations', label: 'Notes and coins at opening', type: 'items', fields: noteFields },
+      { key: 'closing_denominations', label: 'Notes and coins at closing', type: 'items', fields: noteFields },
       { key: 'payments', label: 'Sales by payment method', type: 'items', fields: [{ key: 'payment_method', label: 'Method' }, { key: 'transaction_count', label: 'Transactions', format: 'number' }, { key: 'amount', label: 'Amount', format: 'money' }] },
     ] },
     rowActions: [{ id: 'shift_pdf', label: 'Download shift report', icon: 'fa-solid fa-file-pdf', method: 'GET', path: '/reports/shifts/{id}/export', download: 'shift.pdf', reload: false }],

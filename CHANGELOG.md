@@ -19,6 +19,8 @@ The back office now fits one shop run by an owner and cashiers. It needs the `le
 - A shorter menu: products and stock together, and cashier accounts, discounts, taxes, fees and cash drawers under Settings
 - Cashiers who sign in here see only their profile and notifications
 - Purchases have a note for where the goods were bought
+- The shift report shows cash refunds, expenses, the counted notes and coins, and the reason for a difference
+- Shift expenses appear in Cash In & Out, where they cannot be edited or deleted
 
 From 80 to 43 screens and from 332 to 185 endpoints.
 

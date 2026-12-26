@@ -2352,7 +2352,7 @@ Send items back; creates a purchase return.
 ### Cash In & Out
 
 *Screen:* `app.html#/finance`  
-Income and expenses outside sales and purchases (rent, salaries, capital injections…).
+Income and expenses outside sales and purchases (rent, salaries, capital injections…). Expenses recorded by cashiers during a shift appear here too and cannot be changed.
 
 #### `GET /finance-entries`
 
@@ -3600,7 +3600,8 @@ Shifts report.
         "opening_cash": "number (currency)",
         "expected_cash": "number (currency)",
         "actual_cash": "number (currency)",
-        "difference": "number (currency)"
+        "difference": "number (currency)",
+        "difference_reason": "string"
       }
     ],
     "totals": "{ <column>: number } | null (sums of numeric columns, optional)"
@@ -3651,11 +3652,33 @@ Shift detail
     "closed_at": "datetime (ISO 8601)",
     "opening_cash": "number (currency)",
     "cash_sales": "number (currency)",
-    "cash_in": "number (currency)",
-    "cash_out": "number (currency)",
+    "cash_refunds": "number (currency)",
+    "expense_total": "number (currency)",
     "expected_cash": "number (currency)",
     "actual_cash": "number (currency)",
     "difference": "number (currency)",
+    "difference_reason": "string",
+    "expenses": [
+      {
+        "created_at": "datetime",
+        "description": "string",
+        "amount": "number (currency)"
+      }
+    ],
+    "opening_denominations": [
+      {
+        "value": "number (currency)",
+        "quantity": "number",
+        "total": "string"
+      }
+    ],
+    "closing_denominations": [
+      {
+        "value": "number (currency)",
+        "quantity": "number",
+        "total": "string"
+      }
+    ],
     "payments": [
       {
         "payment_method": "string",

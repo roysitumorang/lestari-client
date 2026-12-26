@@ -9,7 +9,8 @@
  *   tabs?: { key, options:[{value,label}] },
  *   searchPlaceholder?, idKey?, titleKey?,
  *   rowActions?: [action], toolbar?: [action],
- *   defaultSort?: 'name', readOnly?: bool
+ *   defaultSort?: 'name', readOnly?: bool,
+ *   locked?: (row) => bool           // rows without edit and delete buttons
  * }
  */
 (function (root) {
@@ -96,13 +97,14 @@
       body.innerHTML = state.rows.map((r, i) => {
         const acts = [];
         if (has('read')) acts.push('<button class="btn btn-sm btn-light" data-row-op="view" data-i="' + i + '" title="' + T('Details') + '" aria-label="' + T('Details') + '"><i class="fa-regular fa-eye"></i></button>');
-        if (has('update') && !def.readOnly) acts.push('<button class="btn btn-sm btn-light" data-row-op="edit" data-i="' + i + '" title="' + T('Edit') + '" aria-label="' + T('Edit') + '"><i class="fa-regular fa-pen-to-square"></i></button>');
+        const locked = def.readOnly || (def.locked && def.locked(r));
+        if (has('update') && !locked) acts.push('<button class="btn btn-sm btn-light" data-row-op="edit" data-i="' + i + '" title="' + T('Edit') + '" aria-label="' + T('Edit') + '"><i class="fa-regular fa-pen-to-square"></i></button>');
         const extra = (def.rowActions || []).filter((a) => !a.when || a.when(r));
         if (extra.length) {
           acts.push('<div class="btn-group"><button class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="' + T('More actions') + '"><i class="fa-solid fa-ellipsis"></i></button><ul class="dropdown-menu dropdown-menu-end">' +
             extra.map((a) => '<li><button class="dropdown-item' + (a.variant === 'danger' ? ' text-danger' : '') + '" data-row-action="' + E(a.id) + '" data-i="' + i + '">' + (a.icon ? '<i class="' + E(a.icon) + ' me-2"></i>' : '') + E(a.label) + '</button></li>').join('') + '</ul></div>');
         }
-        if (has('delete') && !def.readOnly) acts.push('<button class="btn btn-sm btn-light text-danger" data-row-op="delete" data-i="' + i + '" title="' + T('Delete') + '" aria-label="' + T('Delete') + '"><i class="fa-regular fa-trash-can"></i></button>');
+        if (has('delete') && !locked) acts.push('<button class="btn btn-sm btn-light text-danger" data-row-op="delete" data-i="' + i + '" title="' + T('Delete') + '" aria-label="' + T('Delete') + '"><i class="fa-regular fa-trash-can"></i></button>');
         return '<tr>' +
           (has('bulk_delete') ? '<td><input type="checkbox" class="form-check-input" data-check="' + i + '" aria-label="' + T('Select row') + '"></td>' : '') +
           cols.map((c) => '<td>' + UI.formatValue(c, r) + '</td>').join('') +
