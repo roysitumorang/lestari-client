@@ -160,7 +160,7 @@
   L.register({
     kind: 'custom', id: 'reset-data', title: 'Reset Data', icon: 'fa-solid fa-trash-arrow-up',
     endpoints: [
-      { method: 'POST', path: '/settings/reset-data/otp', summary: 'Send a one-time code to the owner before a reset.', body: { channel: '"email" | "whatsapp"' }, response: { data: { expires_in: 'integer (seconds)', sent_to: 'string (masked)' } } },
+      { method: 'POST', path: '/settings/reset-data/otp', summary: 'Email a one-time code to the owner before a reset.', response: { data: { expires_in: 'integer (seconds)', sent_to: 'string (masked)' } } },
       { method: 'POST', path: '/settings/reset-data', summary: 'Permanently delete the selected data.', body: { data_types: ['"images" | "products" | "sales" | "purchases" | "staff" | "taxes" | "discounts" | "categories" | "fees" | "shifts"'], scope: '"all" | "year" | "month"', year: 'integer?', month: 'integer? (1-12)', otp: 'string' }, response: { data: { job_id: 'string (uuid)', status: '"queued"' } } },
     ],
     render: (container) => {
@@ -179,7 +179,7 @@
       ], {});
       container.querySelector('[data-otp]').addEventListener('click', async (ev) => {
         ev.target.disabled = true;
-        try { const r = (await Api.post('/settings/reset-data/otp', { channel: 'email' })).data; UI.toast(T('Code sent to {to}', { to: r.sent_to })); }
+        try { const r = (await Api.post('/settings/reset-data/otp')).data; UI.toast(T('Code sent to {to}', { to: r.sent_to })); }
         catch (e) { UI.errorToast(e); } finally { setTimeout(() => { ev.target.disabled = false; }, 30000); }
       });
       container.querySelector('[data-reset]').addEventListener('click', async () => {

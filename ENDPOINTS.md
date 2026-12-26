@@ -6728,15 +6728,7 @@ Save back office appearance settings.
 
 #### `POST /settings/reset-data/otp`
 
-Send a one-time code to the owner before a reset.
-
-**Request body** (application/json)
-
-```json
-{
-  "channel": "\"email\" | \"whatsapp\""
-}
-```
+Email a one-time code to the owner before a reset.
 
 **Response** 200 OK
 
