@@ -1052,7 +1052,7 @@ Printable barcode / QR sheet (PDF). Returns a file download.
 | Name | Type |
 |---|---|
 | `product_ids[]` | string (uuid, products id) |
-| `symbology` | "code128" \| "ean13" \| "ean8" \| "qr" |
+| `symbology` | "auto" \| "code128" \| "qr" |
 | `copies` | number |
 | `paper_size` | "a4" \| "label_33x15" \| "label_50x25" |
 | `show_price` | boolean |

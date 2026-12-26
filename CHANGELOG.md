@@ -17,6 +17,7 @@ The back office now fits one shop run by an owner and cashiers. It needs the `le
 ### Changed
 
 - **Variants have real stock.** Each variant of a product has its own price, cost, SKU, barcode and stock, which sales, purchases, returns, stock opname and transfers count. The product list shows them under their product, and lists of products to choose from name each variant
+- A product or variant saved without a barcode gets a retail one (EAN-13) for use in the shop, and barcode sheets print it that way
 - **Branch screens are hidden** until the backend runs with `BRANCHES_ENABLED=1`
 - A shorter menu: products and stock together, and cashier accounts, discounts, taxes, fees and cash drawers under Settings
 - Cashiers who sign in here see only their profile and notifications

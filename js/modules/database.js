@@ -37,7 +37,7 @@
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'item_type', label: 'Type', type: 'select', options: O.itemType, default: 'product', required: true },
       { key: 'sku', label: 'SKU / code', type: 'text', help: 'Leave blank to generate one automatically.' },
-      { key: 'barcode', label: 'Barcode', type: 'text' },
+      { key: 'barcode', label: 'Barcode', type: 'text', help: 'Scan the barcode on the goods. Leave blank to generate a retail barcode (EAN-13) for use in your shop.' },
       { key: 'category_id', label: 'Category', type: 'select', lookup: lk.categories },
       { key: 'unit', label: 'Unit', type: 'text', placeholder: 'pcs, box, kg…' },
       { type: 'heading', label: 'Pricing' },
@@ -70,7 +70,7 @@
         summary: 'Printable barcode / QR sheet (PDF).',
         form: [
           { key: 'product_ids', label: 'Products (empty = all)', type: 'multiselect', lookup: lk.products, col: 12 },
-          { key: 'symbology', label: 'Barcode type', type: 'select', options: [{ value: 'code128', label: 'Code 128' }, { value: 'ean13', label: 'EAN-13' }, { value: 'ean8', label: 'EAN-8' }, { value: 'qr', label: 'QR code' }], default: 'code128' },
+          { key: 'symbology', label: 'Barcode type', type: 'select', options: [{ value: 'auto', label: 'Retail (EAN-13) where possible' }, { value: 'code128', label: 'Code 128' }, { value: 'qr', label: 'QR code' }], default: 'auto' },
           { key: 'copies', label: 'Copies per product', type: 'number', default: 1, min: 1 },
           { key: 'paper_size', label: 'Paper', type: 'select', options: ['a4', 'label_33x15', 'label_50x25'], default: 'a4' },
           { key: 'show_price', label: 'Print price', type: 'switch', default: true },
