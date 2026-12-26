@@ -77,7 +77,7 @@ function fieldType(f) {
       if (f.lookup) return [lookupType(f.lookup)];
       return [f.options ? enumOf(f.options) : 'string'];
     case 'items': {
-      const o = {};
+      const o = f.keepId ? { id: 'string (uuid); leave out to add one' } : {};
       (f.fields || []).forEach((s) => setPath(o, s.key, s.format ? formatType(s.format) : fieldType(s)));
       return [o];
     }

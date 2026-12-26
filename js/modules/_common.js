@@ -7,7 +7,8 @@
 
   L.lookups = {
     categories: { endpoint: '/categories', value: 'id', label: 'name' },
-    products: { endpoint: '/products', value: 'id', label: 'name' },
+    // what is sold and has stock: products without variants, and each variant of the others
+    products: { endpoint: '/products', query: { sellable: 1, sort: 'name', order: 'asc' }, value: 'id', label: 'display_name' },
     staff: { endpoint: '/staff', value: 'id', label: 'name' },
     branches: { endpoint: '/branches', value: 'id', label: 'name' },
     cashDrawers: { endpoint: '/cash-drawers', value: 'id', label: 'name' },

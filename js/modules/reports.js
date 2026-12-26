@@ -69,7 +69,7 @@
 
   R({
     id: 'report-sales-by-product', title: 'Sales by Product', icon: 'fa-solid fa-box', endpoint: '/reports/sales-by-product', search: 'Search product',
-    filters: [{ key: 'category_id', label: 'Category', type: 'select', lookup: lk.categories }],
+    filters: [{ key: 'category_id', label: 'Category', type: 'select', lookup: lk.categories }, { key: 'group_by', label: 'Variants', type: 'select', options: [{ value: 'product', label: 'Added up per product' }] }],
     summary: [{ key: 'quantity_sold', label: 'Units sold', format: 'number' }, { key: 'net_sales', label: 'Net sales', format: 'money' }, { key: 'profit', label: 'Profit', format: 'money' }],
     columns: [{ key: 'product_name', label: 'Product' }, { key: 'sku', label: 'SKU' }, { key: 'category_name', label: 'Category' }, { key: 'quantity_sold', label: 'Qty', format: 'number' }, { key: 'gross_sales', label: 'Gross', format: 'money' }, { key: 'discounts', label: 'Discounts', format: 'money' }, { key: 'net_sales', label: 'Net', format: 'money' }, { key: 'cost_of_goods_sold', label: 'COGS', format: 'money' }, { key: 'profit', label: 'Profit', format: 'money' }],
     detail: { endpoint: '/reports/sales-by-product/{product_id}', title: 'Sales of this product', render: (d) => receiptsTable(d && d.sales) },

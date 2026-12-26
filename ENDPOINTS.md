@@ -522,11 +522,15 @@ List products & services.
         ],
         "variants": [
           {
+            "id": "string (uuid); leave out to add one",
             "name": "string",
             "sku": "string",
+            "barcode": "string",
             "selling_price": "number (currency)",
             "purchase_price": "number (currency)",
-            "stock": "number"
+            "stock": "number",
+            "minimum_stock": "number",
+            "is_available": "boolean"
           }
         ],
         "ingredients": [
@@ -589,11 +593,15 @@ Create a product.
   ],
   "variants": [
     {
+      "id": "string (uuid); leave out to add one",
       "name": "string",
       "sku": "string",
+      "barcode": "string",
       "selling_price": "number (currency)",
       "purchase_price": "number (currency)",
-      "stock": "number"
+      "stock": "number",
+      "minimum_stock": "number",
+      "is_available": "boolean"
     }
   ],
   "ingredients": [
@@ -663,11 +671,15 @@ Create a product.
     ],
     "variants": [
       {
+        "id": "string (uuid); leave out to add one",
         "name": "string",
         "sku": "string",
+        "barcode": "string",
         "selling_price": "number (currency)",
         "purchase_price": "number (currency)",
-        "stock": "number"
+        "stock": "number",
+        "minimum_stock": "number",
+        "is_available": "boolean"
       }
     ],
     "ingredients": [
@@ -747,11 +759,15 @@ Get one product.
     ],
     "variants": [
       {
+        "id": "string (uuid); leave out to add one",
         "name": "string",
         "sku": "string",
+        "barcode": "string",
         "selling_price": "number (currency)",
         "purchase_price": "number (currency)",
-        "stock": "number"
+        "stock": "number",
+        "minimum_stock": "number",
+        "is_available": "boolean"
       }
     ],
     "ingredients": [
@@ -814,11 +830,15 @@ Update a product. Only attributes present in the body are written; send null to 
   ],
   "variants": [
     {
+      "id": "string (uuid); leave out to add one",
       "name": "string",
       "sku": "string",
+      "barcode": "string",
       "selling_price": "number (currency)",
       "purchase_price": "number (currency)",
-      "stock": "number"
+      "stock": "number",
+      "minimum_stock": "number",
+      "is_available": "boolean"
     }
   ],
   "ingredients": [
@@ -888,11 +908,15 @@ Update a product. Only attributes present in the body are written; send null to 
     ],
     "variants": [
       {
+        "id": "string (uuid); leave out to add one",
         "name": "string",
         "sku": "string",
+        "barcode": "string",
         "selling_price": "number (currency)",
         "purchase_price": "number (currency)",
-        "stock": "number"
+        "stock": "number",
+        "minimum_stock": "number",
+        "is_available": "boolean"
       }
     ],
     "ingredients": [
@@ -961,7 +985,7 @@ Import rows from a spreadsheet.
 ```json
 {
   "file": "binary (.xlsx / .csv)",
-  "mode": "\"create\" | \"update\" | \"product_types\""
+  "mode": "\"create\" | \"update\""
 }
 ```
 
@@ -3021,6 +3045,7 @@ Sales by Product report.
 | `start_date` | date (YYYY-MM-DD) |
 | `end_date` | date (YYYY-MM-DD) |
 | `category_id` | string (uuid, categories id) |
+| `group_by` | "product" |
 | `q` | string (search) |
 | `page` | integer |
 | `per_page` | integer (default 50) |
@@ -3074,6 +3099,7 @@ Download the report.
 | `start_date` | date (YYYY-MM-DD) |
 | `end_date` | date (YYYY-MM-DD) |
 | `category_id` | string (uuid, categories id) |
+| `group_by` | "product" |
 | `q` | string (search) |
 | `format` | "xlsx" \| "csv" \| "pdf" |
 

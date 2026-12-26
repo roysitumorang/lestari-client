@@ -2,6 +2,7 @@
  * Generic CRUD page driven by a `kind: 'crud'` definition.
  *
  * def = {
+ *   children: { key: 'variants', on: 'name', label: '{n} variants' },   // rows of a row, shown on demand
  *   id, title, icon, description, endpoint: '/products', fields: [...],
  *   columns?: [...],                 // defaults to fields with list !== false
  *   ops?: ['list','create','read','update','delete','bulk_delete','import','export'],
@@ -105,11 +106,31 @@
             extra.map((a) => '<li><button class="dropdown-item' + (a.variant === 'danger' ? ' text-danger' : '') + '" data-row-action="' + E(a.id) + '" data-i="' + i + '">' + (a.icon ? '<i class="' + E(a.icon) + ' me-2"></i>' : '') + E(a.label) + '</button></li>').join('') + '</ul></div>');
         }
         if (has('delete') && !locked) acts.push('<button class="btn btn-sm btn-light text-danger" data-row-op="delete" data-i="' + i + '" title="' + T('Delete') + '" aria-label="' + T('Delete') + '"><i class="fa-regular fa-trash-can"></i></button>');
+        const children = (def.children && r[def.children.key]) || [];
         return '<tr>' +
           (has('bulk_delete') ? '<td><input type="checkbox" class="form-check-input" data-check="' + i + '" aria-label="' + T('Select row') + '"></td>' : '') +
-          cols.map((c) => '<td>' + UI.formatValue(c, r) + '</td>').join('') +
-          '<td class="text-end text-nowrap">' + acts.join(' ') + '</td></tr>';
+          cols.map((c) => '<td>' + cell(c, r, children, i) + '</td>').join('') +
+          '<td class="text-end text-nowrap">' + acts.join(' ') + '</td></tr>' +
+          children.map((k) => '<tr class="child-row" data-child="' + i + '" hidden>' + (has('bulk_delete') ? '<td></td>' : '') +
+            cols.map((c) => '<td' + (c.key === def.children.on ? ' class="ps-4"' : '') + '>' + (c.key in k ? UI.formatValue(c, k) : '') +
+              (c.key === def.children.on && k.is_available === false ? ' <span class="badge text-bg-secondary">' + T('Not for sale') + '</span>' : '') + '</td>').join('') +
+            '<td></td></tr>').join('');
       }).join('');
+    }
+
+    /** A cell of a row; a row with children gets a button that shows them, and the range of their prices. */
+    function cell(c, r, children, i) {
+      if (!children.length) return UI.formatValue(c, r);
+      if (c.key === def.children.on) {
+        return UI.formatValue(c, r) + ' <button class="btn btn-sm btn-link p-0 ms-1" data-expand="' + i + '" aria-expanded="false">' +
+          T(def.children.label, { n: children.length }) + ' <i class="fa-solid fa-chevron-down small"></i></button>';
+      }
+      if (c.format === 'money') {
+        const values = children.map((k) => k[c.key]);
+        const low = Math.min(...values), high = Math.max(...values);
+        if (low !== high) return UI.fmt.money(low) + ' – ' + UI.fmt.money(high);
+      }
+      return UI.formatValue(c, r);
     }
 
     function drawPager(m) {
@@ -141,6 +162,7 @@
       UI.formModal({
         title: T(row ? 'Edit {item}' : 'Add {item}', { item: def.singular || def.title }),
         fields: def.fields,
+        size: def.formSize,
         values: row || {},
         onSubmit: async (data) => {
           if (row) await Api.put(def.endpoint + '/' + encodeURIComponent(row[idKey]), data);
@@ -162,7 +184,12 @@
       const t = ev.target.closest('button, [data-check], [data-check-all], th.sortable');
       if (!t || !container.contains(t)) return;
       try {
-        if (t.dataset.op === 'create') openForm(null);
+        if (t.dataset.expand !== undefined) {
+          const open = t.getAttribute('aria-expanded') !== 'true';
+          t.setAttribute('aria-expanded', open);
+          t.querySelector('i').className = 'fa-solid small ' + (open ? 'fa-chevron-up' : 'fa-chevron-down');
+          body.querySelectorAll('[data-child="' + t.dataset.expand + '"]').forEach((tr) => { tr.hidden = !open; });
+        } else if (t.dataset.op === 'create') openForm(null);
         else if (t.dataset.op === 'export') await Api.download(def.endpoint + '/export', Object.assign(query(), { format: 'xlsx' }), def.id + '.xlsx');
         else if (t.dataset.op === 'import') importDialog(def, load);
         else if (t.dataset.op === 'bulk_delete') {
