@@ -43,6 +43,19 @@ body { background: var(--lx-body-bg); }
 .text-primary { color: var(--lx-primary) !important; }
 [data-bs-theme="dark"] .text-primary { color: var(--bs-link-color) !important; }
 [data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--bs-link-color); --bs-btn-border-color: var(--bs-link-color); }
+/* Bootstrap keeps these light in dark mode */
+[data-bs-theme="dark"] .btn-light {
+  --bs-btn-color: var(--bs-body-color); --bs-btn-bg: rgba(255, 255, 255, .08); --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: rgba(255, 255, 255, .16); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: rgba(255, 255, 255, .22); --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--bs-secondary-color); --bs-btn-disabled-bg: rgba(255, 255, 255, .05); --bs-btn-disabled-border-color: transparent;
+}
+[data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-color: #adb5bd; --bs-btn-disabled-color: #adb5bd; }
+[data-bs-theme="dark"] .text-bg-light { color: var(--bs-body-color) !important; background-color: rgba(255, 255, 255, .12) !important; }
+[data-bs-theme="dark"] .table-light { --bs-table-color: var(--bs-body-color); --bs-table-bg: rgba(255, 255, 255, .06); --bs-table-border-color: var(--bs-border-color); }
+[data-bs-theme="dark"] .text-success { color: var(--bs-link-color) !important; }
+[data-bs-theme="dark"] .stat-card .stat-icon { color: var(--bs-link-color); }
+[data-bs-theme="dark"] .text-danger { color: #ea868f !important; }
 [data-bs-theme="dark"] .page-link { color: var(--bs-link-color); }
 .form-check-input:checked { background-color: var(--lx-primary); border-color: var(--lx-primary); }
 .form-control:focus, .form-select:focus, .form-check-input:focus { border-color: rgba(var(--lx-primary-rgb), .5); box-shadow: 0 0 0 .2rem rgba(var(--lx-primary-rgb), .18); }
