@@ -46,7 +46,7 @@
 
   function receiptsTable(rows) {
     if (!rows || !rows.length) return UI.emptyState('No receipts');
-    const cols = [{ key: 'created_at', label: 'Time', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'payment_method', label: 'Method' }, { key: 'grand_total', label: 'Total', format: 'money' }];
+    const cols = [{ key: 'sold_at', label: 'Time', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'payment_method', label: 'Method' }, { key: 'grand_total', label: 'Total', format: 'money' }];
     return '<div class="table-responsive"><table class="table table-sm"><thead><tr>' + cols.map((c) => '<th>' + T(c.label) + '</th>').join('') + '</tr></thead><tbody>' +
       rows.map((r) => '<tr>' + cols.map((c) => '<td>' + UI.formatValue(c, r) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   }
@@ -60,7 +60,7 @@
     ],
     summary: [{ key: 'transaction_count', label: 'Transactions', format: 'number', icon: 'fa-solid fa-receipt' }, { key: 'grand_total', label: 'Total billed', format: 'money', icon: 'fa-solid fa-coins' }, { key: 'profit', label: 'Profit', format: 'money', icon: 'fa-solid fa-sack-dollar' }],
     columns: [
-      { key: 'created_at', label: 'Date', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'payment_method', label: 'Method' },
+      { key: 'sold_at', label: 'Date', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'payment_method', label: 'Method' },
       { key: 'profit', label: 'Profit', format: 'money' }, { key: 'grand_total', label: 'Total', format: 'money' }, { key: 'paid_amount', label: 'Paid', format: 'money' },
       { key: 'service_charge', label: 'Service', format: 'money' }, { key: 'rounding', label: 'Rounding', format: 'money' }, { key: 'label', label: 'Label' },
     ],
@@ -100,7 +100,7 @@
       { key: 'cash_drawer_name', label: 'Cash drawer' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'opened_at', label: 'Opened', type: 'datetime' }, { key: 'closed_at', label: 'Closed', type: 'datetime' },
       { key: 'opening_cash', label: 'Opening cash', type: 'money' }, { key: 'cash_sales', label: 'Cash sales', type: 'money' }, { key: 'cash_refunds', label: 'Cash refunds', type: 'money' }, { key: 'expense_total', label: 'Expenses', type: 'money' },
       { key: 'expected_cash', label: 'Expected cash', type: 'money' }, { key: 'actual_cash', label: 'Counted cash', type: 'money' }, { key: 'difference', label: 'Difference', type: 'money' }, { key: 'difference_reason', label: 'Reason' },
-      { key: 'expenses', label: 'Expenses', type: 'items', fields: [{ key: 'created_at', label: 'Time', format: 'datetime' }, { key: 'description', label: 'Description' }, { key: 'amount', label: 'Amount', format: 'money' }] },
+      { key: 'expenses', label: 'Expenses', type: 'items', fields: [{ key: 'spent_at', label: 'Time', format: 'datetime' }, { key: 'description', label: 'Description' }, { key: 'amount', label: 'Amount', format: 'money' }] },
       { key: 'opening_denominations', label: 'Notes and coins at opening', type: 'items', fields: noteFields },
       { key: 'closing_denominations', label: 'Notes and coins at closing', type: 'items', fields: noteFields },
       { key: 'payments', label: 'Sales by payment method', type: 'items', fields: [{ key: 'payment_method', label: 'Method' }, { key: 'transaction_count', label: 'Transactions', format: 'number' }, { key: 'amount', label: 'Amount', format: 'money' }] },
@@ -108,7 +108,7 @@
     rowActions: [{ id: 'shift_pdf', label: 'Download shift report', icon: 'fa-solid fa-file-pdf', method: 'GET', path: '/reports/shifts/{id}/export', download: 'shift.pdf', reload: false }],
   });
 
-  const feeCols = [{ key: 'created_at', label: 'Date', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'fee_name', label: 'Fee' }, { key: 'amount', label: 'Amount', format: 'money' }];
+  const feeCols = [{ key: 'sold_at', label: 'Date', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' }, { key: 'cashier_name', label: 'Cashier' }, { key: 'fee_name', label: 'Fee' }, { key: 'amount', label: 'Amount', format: 'money' }];
   R({ id: 'report-fees-sales', title: 'Fees on Sales', icon: 'fa-solid fa-receipt', endpoint: '/reports/fees/sales', search: 'Search receipt',
     filters: [{ key: 'cashier_id', label: 'Cashier', type: 'select', lookup: lk.staff }, { key: 'payment_method', label: 'Payment method', type: 'select', options: O.salesPaymentMethods }],
     summary: [{ key: 'total_amount', label: 'Total fees', format: 'money' }, { key: 'transaction_count', label: 'Transactions', format: 'number' }], columns: feeCols });

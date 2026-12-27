@@ -116,22 +116,29 @@
     return { el, modal: m, body: bodyEl, close: () => m.hide() };
   }
 
-  function confirmDialog(message, { title = T('Confirm'), okText = T('Yes'), variant = 'danger', typeToConfirm } = {}) {
+  function confirmDialog(message, { title = T('Confirm'), okText = T('Yes'), variant = 'danger', typeToConfirm, askReason } = {}) {
     return new Promise((resolve) => {
       let done = false;
       const extra = typeToConfirm
         ? '<label class="form-label mt-3 small">' + T('Type {word} to continue', { word: '<code>' + esc(typeToConfirm) + '</code>' }) + '</label><input class="form-control" data-confirm-input>'
-        : '';
+        : askReason ? '<label class="form-label mt-3 small">' + T('Reason') + '</label><input class="form-control" maxlength="200" data-reason-input>' : '';
       const d = modal({
         title,
         body: '<p class="mb-0">' + esc(T(message)) + '</p>' + extra,
         footer: '<button class="btn btn-light" data-bs-dismiss="modal">' + T('Cancel') + '</button>' +
-          '<button class="btn btn-' + variant + '" data-ok ' + (typeToConfirm ? 'disabled' : '') + '>' + esc(T(okText)) + '</button>',
+          '<button class="btn btn-' + variant + '" data-ok ' + (typeToConfirm || askReason ? 'disabled' : '') + '>' + esc(T(okText)) + '</button>',
       });
       const ok = d.el.querySelector('[data-ok]');
       const inp = d.el.querySelector('[data-confirm-input]');
       if (inp) inp.addEventListener('input', () => { ok.disabled = inp.value.trim().toLowerCase() !== typeToConfirm.toLowerCase(); });
-      ok.addEventListener('click', () => { done = true; resolve(true); d.close(); });
+      const why = d.el.querySelector('[data-reason-input]');
+      if (why) {
+        why.addEventListener('input', () => { ok.disabled = !why.value.trim(); });
+        why.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ok.disabled) ok.click(); });
+        d.el.addEventListener('shown.bs.modal', () => why.focus());
+      }
+      // with askReason the answer is the reason
+      ok.addEventListener('click', () => { done = true; resolve(why ? why.value.trim() : true); d.close(); });
       d.el.addEventListener('hidden.bs.modal', () => { if (!done) resolve(false); });
     });
   }

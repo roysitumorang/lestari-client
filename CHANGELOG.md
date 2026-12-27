@@ -8,6 +8,7 @@ The back office now fits one shop run by an owner and cashiers. It needs the `le
 
 ### Removed
 
+- Reset Data: too dangerous for a shop that is open
 - Purchases, purchase returns and their reports, and the stock valuation setting, which did nothing
 - Customers, customer types, suppliers, payables, receivables and credit sales
 - Promotions, loyalty points, commissions, attendance, access rights and support access
@@ -17,6 +18,9 @@ The back office now fits one shop run by an owner and cashiers. It needs the `le
 
 ### Changed
 
+- **Deleting asks for a reason.** What is deleted disappears from lists and reports, and stays in the database
+- **The activity log shows every change** with its old and new values, for the owner and for each cashier
+- Sales and returns show when they happened, also when they were made offline and arrived later
 - **Variants have real stock.** Each variant of a product has its own price, cost, SKU, barcode and stock, which sales, returns, stock opname and transfers count. The product list shows them under their product, and lists of products to choose from name each variant
 - **Stock can be edited on the product form**, for each variant too, together with its cost and price. That is how goods bought are entered. Sales made while the form is open keep counting
 - A product or variant saved without a barcode gets a retail one (EAN-13) for use in the shop, and barcode sheets print it that way
