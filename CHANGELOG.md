@@ -18,6 +18,7 @@ The back office now fits one shop run by an owner and cashiers. It needs the `le
 
 ### Changed
 
+- A new logo, a cross with a snake around a staff, on the browser tab, the sidebar and the sign-in page, there with the name in handwriting
 - **Deleting asks for a reason.** What is deleted disappears from lists and reports, and stays in the database
 - **The activity log shows every change** with its old and new values, for the owner and for each cashier
 - Sales and returns show when they happened, also when they were made offline and arrived later

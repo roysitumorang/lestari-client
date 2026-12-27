@@ -65,8 +65,10 @@ body { background: var(--lx-body-bg); }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1rem .8rem; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
 [data-app-theme="ivory"] .brand { color: var(--lx-primary-dark); }
-.brand-dark { color: var(--lx-primary-dark); }
-.brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--lx-primary); color: #fff; }
+.login-brand { display: flex; align-items: center; gap: .9rem; }
+.login-brand img { height: 72px; }
+@media (max-width: 420px) { .login-brand { gap: .6rem; } .login-brand img { height: 58px; } }
+.brand-mark { width: 40px; height: 40px; flex-shrink: 0; }
 .sidebar .nav-search { background: rgba(255, 255, 255, .1); border-color: transparent; color: #fff; }
 .sidebar .nav-search::placeholder { color: rgba(255, 255, 255, .6); }
 [data-app-theme="ivory"] .sidebar .nav-search { background: #f1f3f2; color: inherit; }
