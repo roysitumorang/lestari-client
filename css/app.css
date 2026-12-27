@@ -1,14 +1,14 @@
 /* Lestari back office — layered on Bootstrap 5 */
 :root {
-  --lx-primary: #0f8a68;
-  --lx-primary-rgb: 15, 138, 104;
-  --lx-primary-dark: #0b6b51;
-  --lx-sidebar-bg: #0c5c47;
+  --lx-primary: #007a3a;
+  --lx-primary-rgb: 0, 122, 58;
+  --lx-primary-dark: #005f2d;
+  --lx-sidebar-bg: #004d25;
   --lx-sidebar-fg: rgba(255, 255, 255, .82);
   --lx-sidebar-active: rgba(255, 255, 255, .14);
   --lx-body-bg: #f4f6f5;
   --lx-card-border: #e3e8e6;
-  --lx-chart-1: #0f8a68;
+  --lx-chart-1: #007a3a;
   --lx-chart-2: #e0a526;
   --lx-chart-3: #3a6ea5;
   --lx-chart-4: #c2185b;
@@ -17,7 +17,7 @@
   --bs-primary: var(--lx-primary);
   --bs-primary-rgb: var(--lx-primary-rgb);
   --bs-link-color: var(--lx-primary-dark);
-  --bs-link-color-rgb: 11, 107, 81;
+  --bs-link-color-rgb: 0, 95, 45;
   --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 [data-app-theme="ivory"] {
@@ -32,15 +32,18 @@
   --lx-card-border: #2a322f;
   --lx-grid: #2a322f;
   --lx-axis: #94a39d;
-  --lx-chart-1: #3cc49b;
-  --bs-link-color: #3cc49b;
-  --bs-link-color-rgb: 60, 196, 155;
+  --lx-chart-1: #4cc382;
+  --bs-link-color: #4cc382;
+  --bs-link-color-rgb: 76, 195, 130;
 }
 
 body { background: var(--lx-body-bg); }
 .btn-primary { --bs-btn-bg: var(--lx-primary); --bs-btn-border-color: var(--lx-primary); --bs-btn-hover-bg: var(--lx-primary-dark); --bs-btn-hover-border-color: var(--lx-primary-dark); --bs-btn-active-bg: var(--lx-primary-dark); --bs-btn-disabled-bg: var(--lx-primary); --bs-btn-disabled-border-color: var(--lx-primary); }
 .btn-outline-primary { --bs-btn-color: var(--lx-primary); --bs-btn-border-color: var(--lx-primary); --bs-btn-hover-bg: var(--lx-primary); --bs-btn-hover-border-color: var(--lx-primary); --bs-btn-active-bg: var(--lx-primary-dark); }
 .text-primary { color: var(--lx-primary) !important; }
+[data-bs-theme="dark"] .text-primary { color: var(--bs-link-color) !important; }
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--bs-link-color); --bs-btn-border-color: var(--bs-link-color); }
+[data-bs-theme="dark"] .page-link { color: var(--bs-link-color); }
 .form-check-input:checked { background-color: var(--lx-primary); border-color: var(--lx-primary); }
 .form-control:focus, .form-select:focus, .form-check-input:focus { border-color: rgba(var(--lx-primary-rgb), .5); box-shadow: 0 0 0 .2rem rgba(var(--lx-primary-rgb), .18); }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--lx-primary); }
@@ -132,7 +135,7 @@ td, .stat-value { font-variant-numeric: tabular-nums; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .35rem; }
 
 /* ---------- login ---------- */
-.login-page { min-height: 100vh; background: linear-gradient(135deg, #0c5c47 0%, #0f8a68 55%, #3cc49b 100%); }
+.login-page { min-height: 100vh; background: linear-gradient(135deg, #004d25 0%, #007a3a 55%, #4cc382 100%); }
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
 .login-card { width: 100%; max-width: 420px; border: 0; box-shadow: 0 20px 50px rgba(0, 0, 0, .18); }
 
