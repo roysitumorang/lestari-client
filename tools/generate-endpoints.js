@@ -209,8 +209,8 @@ function pageEndpoints(def) {
     if (ops.includes('create')) add({ method: 'POST', path: base, summary: 'Create a ' + (def.singular || def.title).toLowerCase() + '.', body, required: req, status: '201 Created', response: { data: res } });
     if (ops.includes('read')) add({ method: 'GET', path: base + '/{' + idKey + '}', summary: 'Get one ' + (def.singular || def.title).toLowerCase() + '.', response: { data: res } });
     if (ops.includes('update')) add({ method: 'PUT', path: base + '/{' + idKey + '}', summary: 'Update a ' + (def.singular || def.title).toLowerCase() + '. Only attributes present in the body are written; send null to clear one.', body, required: req, response: { data: res } });
-    if (ops.includes('delete')) add({ method: 'DELETE', path: base + '/{' + idKey + '}', summary: 'Delete a ' + (def.singular || def.title).toLowerCase() + '.', response: '204 No Content' });
-    if (ops.includes('bulk_delete')) add({ method: 'POST', path: base + '/bulk-delete', summary: 'Delete several at once.', body: { ids: ['string (uuid)'] }, required: ['`ids`'], response: { data: { deleted: 'integer' } } });
+    if (ops.includes('delete')) add({ method: 'DELETE', path: base + '/{' + idKey + '}', summary: 'Delete a ' + (def.singular || def.title).toLowerCase() + '.', body: { deletion_reason: 'string' }, required: ['`deletion_reason`'], response: '204 No Content' });
+    if (ops.includes('bulk_delete')) add({ method: 'POST', path: base + '/bulk-delete', summary: 'Delete several at once.', body: { ids: ['string (uuid)'], deletion_reason: 'string' }, required: ['`ids`', '`deletion_reason`'], response: { data: { deleted: 'integer' } } });
     if (ops.includes('import')) {
       add({ method: 'POST', path: base + '/import', contentType: 'multipart/form-data', summary: 'Import rows from a spreadsheet.', body: Object.assign({ file: 'binary (.xlsx / .csv)' }, def.importModes ? { mode: enumOf(def.importModes) } : {}), required: ['`file`'], response: { data: { created: 'integer', updated: 'integer', failed: 'integer', errors: [{ row: 'integer', message: 'string' }] } } });
       add({ method: 'GET', path: base + '/import-template', summary: 'Download the import template.', response: 'File (XLSX)', isFile: true });
@@ -237,7 +237,7 @@ function pageEndpoints(def) {
     if (def.detail) {
       let r;
       if (def.detail.fields) { r = {}; def.detail.fields.forEach((f) => setPath(r, f.key, f.format ? formatType(f.format) : fieldType(f))); }
-      else r = { sales: [{ id: 'string (uuid)', created_at: 'datetime', receipt_number: 'string', cashier_name: 'string', payment_method: 'string', grand_total: 'number' }] };
+      else r = { sales: [{ id: 'string (uuid)', sold_at: 'datetime', receipt_number: 'string', cashier_name: 'string', payment_method: 'string', grand_total: 'number' }] };
       if (!eps.some((e) => e.path === def.detail.endpoint)) add({ method: 'GET', path: def.detail.endpoint, summary: def.detail.title || 'Row detail.', response: { data: r } });
     }
   } else if (def.kind === 'settings') {

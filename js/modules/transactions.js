@@ -13,7 +13,7 @@
   ];
 
   const saleDetail = [
-    { key: 'receipt_number', label: 'Receipt number' }, { key: 'created_at', label: 'Date', type: 'datetime' },
+    { key: 'receipt_number', label: 'Receipt number' }, { key: 'sold_at', label: 'Date', type: 'datetime' },
     { key: 'cashier_name', label: 'Cashier' },
     { key: 'payment_method', label: 'Payment method' },
     { key: 'items', label: 'Items', type: 'items', fields: saleLineFields },
@@ -31,14 +31,14 @@
     description: 'Sales recorded by the cashier app. Open a sale to see its receipt.',
     endpoint: '/sales', ops: ['list', 'read', 'delete', 'export'], readOnly: true, titleKey: 'receipt_number',
     searchPlaceholder: 'Search receipt number or label',
-    defaultSort: 'created_at', defaultOrder: 'desc',
+    defaultSort: 'sold_at', defaultOrder: 'desc',
     filters: [
       { key: 'start_date', label: 'From', type: 'date' }, { key: 'end_date', label: 'To', type: 'date' },
       { key: 'payment_method', label: 'Payment method', type: 'select', options: O.salesPaymentMethods },
       { key: 'cashier_id', label: 'Cashier', type: 'select', lookup: lk.staff },
     ],
     columns: [
-      { key: 'created_at', label: 'Date', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' },
+      { key: 'sold_at', label: 'Date', format: 'datetime' }, { key: 'receipt_number', label: 'Receipt' },
       { key: 'cashier_name', label: 'Cashier' }, { key: 'payment_method', label: 'Method' },
       { key: 'grand_total', label: 'Total', format: 'money' },
     ],
@@ -76,12 +76,12 @@
   // ---- Returns ----
   L.register({
     kind: 'crud', id: 'sales-returns', title: 'Sales Returns', singular: 'Sales return', icon: 'fa-solid fa-rotate-left',
-    endpoint: '/sales-returns', ops: ['list', 'read', 'export'], readOnly: true, titleKey: 'return_number', defaultSort: 'created_at', defaultOrder: 'desc',
+    endpoint: '/sales-returns', ops: ['list', 'read', 'export'], readOnly: true, titleKey: 'return_number', defaultSort: 'returned_at', defaultOrder: 'desc',
     searchPlaceholder: 'Search receipt number',
     filters: [{ key: 'start_date', label: 'From', type: 'date' }, { key: 'end_date', label: 'To', type: 'date' }],
-    columns: [{ key: 'created_at', label: 'Date', format: 'datetime' }, { key: 'return_number', label: 'Return no.' }, { key: 'receipt_number', label: 'Original receipt' }, { key: 'item_count', label: 'Items', format: 'number' }, { key: 'refund_amount', label: 'Refund', format: 'money' }, { key: 'cashier_name', label: 'By' }],
+    columns: [{ key: 'returned_at', label: 'Date', format: 'datetime' }, { key: 'return_number', label: 'Return no.' }, { key: 'receipt_number', label: 'Original receipt' }, { key: 'item_count', label: 'Items', format: 'number' }, { key: 'refund_amount', label: 'Refund', format: 'money' }, { key: 'cashier_name', label: 'By' }],
     fields: [
-      { key: 'return_number', label: 'Return number' }, { key: 'receipt_number', label: 'Original receipt' }, { key: 'created_at', label: 'Date', type: 'datetime' },
+      { key: 'return_number', label: 'Return number' }, { key: 'receipt_number', label: 'Original receipt' }, { key: 'returned_at', label: 'Date', type: 'datetime' },
       { key: 'refund_method', label: 'Refund method' }, { key: 'refund_amount', label: 'Refund', type: 'money' }, { key: 'reason', label: 'Reason' },
       { key: 'items', label: 'Items', type: 'items', fields: [{ key: 'product_name', label: 'Item' }, { key: 'quantity', label: 'Qty', format: 'number' }, { key: 'unit_price', label: 'Price', format: 'money' }, { key: 'subtotal', label: 'Subtotal', format: 'money' }] },
     ],

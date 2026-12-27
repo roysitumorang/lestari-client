@@ -23,7 +23,7 @@
     'profile', 'store', 'staff',
     { label: 'Payment', items: ['payment-methods', 'cash-drawers', 'service-charge', 'rounding'] },
     { label: 'Discounts, Taxes & Fees', items: ['discounts', 'taxes', 'default-tax', 'fees'] },
-    'receipt', 'display', 'reset-data',
+    'receipt', 'display',
   ] });
   G({ label: 'Notifications', icon: 'fa-regular fa-bell', items: ['notifications'] });
 })(window);

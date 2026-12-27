@@ -194,8 +194,9 @@
         else if (t.dataset.op === 'import') importDialog(def, load);
         else if (t.dataset.op === 'bulk_delete') {
           const ids = [...state.selected].map((i) => state.rows[i][idKey]);
-          if (await UI.confirm(T('Delete {n} selected item(s)? This cannot be undone.', { n: ids.length }), { okText: T('Delete') })) {
-            await Api.post(def.endpoint + '/bulk-delete', { ids });
+          const reason = await UI.confirm(T('Delete {n} selected item(s)? This cannot be undone.', { n: ids.length }), { okText: T('Delete'), askReason: true });
+          if (reason) {
+            await Api.post(def.endpoint + '/bulk-delete', { ids, deletion_reason: reason });
             UI.toast(T('{n} item(s) deleted', { n: ids.length }));
             load();
           }
@@ -208,8 +209,9 @@
             UI.modal({ title: def.singular || def.title, body: html, size: 'lg', footer: '<button class="btn btn-light" data-bs-dismiss="modal">' + T('Close') + '</button>' });
           } else if (t.dataset.rowOp === 'delete') {
             const name = UI.get(row, def.titleKey || 'name') || ('#' + row[idKey]);
-            if (await UI.confirm(T('Delete "{name}"? This cannot be undone.', { name }), { okText: T('Delete') })) {
-              await Api.del(def.endpoint + '/' + encodeURIComponent(row[idKey]));
+            const reason = await UI.confirm(T('Delete "{name}"? This cannot be undone.', { name }), { okText: T('Delete'), askReason: true });
+            if (reason) {
+              await Api.del(def.endpoint + '/' + encodeURIComponent(row[idKey]), { deletion_reason: reason });
               UI.toast(T('Deleted'));
               load();
             }
