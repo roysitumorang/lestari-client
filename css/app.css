@@ -1,14 +1,14 @@
 /* Lestari back office — layered on Bootstrap 5 */
 :root {
-  --lx-primary: #0f8a68;
-  --lx-primary-rgb: 15, 138, 104;
-  --lx-primary-dark: #0b6b51;
-  --lx-sidebar-bg: #0c5c47;
+  --lx-primary: #007a3a;
+  --lx-primary-rgb: 0, 122, 58;
+  --lx-primary-dark: #005f2d;
+  --lx-sidebar-bg: #004d25;
   --lx-sidebar-fg: rgba(255, 255, 255, .82);
   --lx-sidebar-active: rgba(255, 255, 255, .14);
   --lx-body-bg: #f4f6f5;
   --lx-card-border: #e3e8e6;
-  --lx-chart-1: #0f8a68;
+  --lx-chart-1: #007a3a;
   --lx-chart-2: #e0a526;
   --lx-chart-3: #3a6ea5;
   --lx-chart-4: #c2185b;
@@ -17,7 +17,7 @@
   --bs-primary: var(--lx-primary);
   --bs-primary-rgb: var(--lx-primary-rgb);
   --bs-link-color: var(--lx-primary-dark);
-  --bs-link-color-rgb: 11, 107, 81;
+  --bs-link-color-rgb: 0, 95, 45;
   --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 [data-app-theme="ivory"] {
@@ -32,15 +32,31 @@
   --lx-card-border: #2a322f;
   --lx-grid: #2a322f;
   --lx-axis: #94a39d;
-  --lx-chart-1: #3cc49b;
-  --bs-link-color: #3cc49b;
-  --bs-link-color-rgb: 60, 196, 155;
+  --lx-chart-1: #4cc382;
+  --bs-link-color: #4cc382;
+  --bs-link-color-rgb: 76, 195, 130;
 }
 
 body { background: var(--lx-body-bg); }
 .btn-primary { --bs-btn-bg: var(--lx-primary); --bs-btn-border-color: var(--lx-primary); --bs-btn-hover-bg: var(--lx-primary-dark); --bs-btn-hover-border-color: var(--lx-primary-dark); --bs-btn-active-bg: var(--lx-primary-dark); --bs-btn-disabled-bg: var(--lx-primary); --bs-btn-disabled-border-color: var(--lx-primary); }
 .btn-outline-primary { --bs-btn-color: var(--lx-primary); --bs-btn-border-color: var(--lx-primary); --bs-btn-hover-bg: var(--lx-primary); --bs-btn-hover-border-color: var(--lx-primary); --bs-btn-active-bg: var(--lx-primary-dark); }
 .text-primary { color: var(--lx-primary) !important; }
+[data-bs-theme="dark"] .text-primary { color: var(--bs-link-color) !important; }
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--bs-link-color); --bs-btn-border-color: var(--bs-link-color); }
+/* Bootstrap keeps these light in dark mode */
+[data-bs-theme="dark"] .btn-light {
+  --bs-btn-color: var(--bs-body-color); --bs-btn-bg: rgba(255, 255, 255, .08); --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: rgba(255, 255, 255, .16); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: rgba(255, 255, 255, .22); --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--bs-secondary-color); --bs-btn-disabled-bg: rgba(255, 255, 255, .05); --bs-btn-disabled-border-color: transparent;
+}
+[data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-color: #adb5bd; --bs-btn-disabled-color: #adb5bd; }
+[data-bs-theme="dark"] .text-bg-light { color: var(--bs-body-color) !important; background-color: rgba(255, 255, 255, .12) !important; }
+[data-bs-theme="dark"] .table-light { --bs-table-color: var(--bs-body-color); --bs-table-bg: rgba(255, 255, 255, .06); --bs-table-border-color: var(--bs-border-color); }
+[data-bs-theme="dark"] .text-success { color: var(--bs-link-color) !important; }
+[data-bs-theme="dark"] .stat-card .stat-icon { color: var(--bs-link-color); }
+[data-bs-theme="dark"] .text-danger { color: #ea868f !important; }
+[data-bs-theme="dark"] .page-link { color: var(--bs-link-color); }
 .form-check-input:checked { background-color: var(--lx-primary); border-color: var(--lx-primary); }
 .form-control:focus, .form-select:focus, .form-check-input:focus { border-color: rgba(var(--lx-primary-rgb), .5); box-shadow: 0 0 0 .2rem rgba(var(--lx-primary-rgb), .18); }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--lx-primary); }
@@ -65,8 +81,9 @@ body { background: var(--lx-body-bg); }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1rem .8rem; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
 [data-app-theme="ivory"] .brand { color: var(--lx-primary-dark); }
-.brand-dark { color: var(--lx-primary-dark); }
-.brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--lx-primary); color: #fff; }
+.login-brand { height: 76px; }
+@media (max-width: 420px) { .login-brand { height: 64px; } }
+.brand-mark { width: 40px; height: 40px; flex-shrink: 0; }
 .sidebar .nav-search { background: rgba(255, 255, 255, .1); border-color: transparent; color: #fff; }
 .sidebar .nav-search::placeholder { color: rgba(255, 255, 255, .6); }
 [data-app-theme="ivory"] .sidebar .nav-search { background: #f1f3f2; color: inherit; }
@@ -131,7 +148,7 @@ td, .stat-value { font-variant-numeric: tabular-nums; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .35rem; }
 
 /* ---------- login ---------- */
-.login-page { min-height: 100vh; background: linear-gradient(135deg, #0c5c47 0%, #0f8a68 55%, #3cc49b 100%); }
+.login-page { min-height: 100vh; background: linear-gradient(135deg, #004d25 0%, #007a3a 55%, #4cc382 100%); }
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
 .login-card { width: 100%; max-width: 420px; border: 0; box-shadow: 0 20px 50px rgba(0, 0, 0, .18); }
 
